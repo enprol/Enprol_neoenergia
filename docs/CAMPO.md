@@ -1,12 +1,12 @@
 # Aba Campo — ficha de celular
 
-Versão 3, 02/12/2026. Base: **"Ficha de Campo Pré-Cadastro"** (PDF do Fernando, tópicos 1 a 9), pré-leilão.
+Versão 4, 02/12/2026. Base: **"Ficha de Campo Pré-Cadastro"** (PDF do Fernando, tópicos 1 a 9), pré-leilão.
 Perguntas e opções ficam em `campo/formulario.js` (só dados); o motor em `campo/index.html`.
 
 ## 1. Como está organizada (3 partes + encerramento)
 | Parte | Conteúdo | Origem |
 |---|---|---|
-| 1 · Vistoria | Empreendimento (texto livre: os nomes exatos ainda não estão definidos), **Cadastro nº**, UF e município (lista do IBGE da UF escolhida; vale também nos endereços), data da vistoria, coordenada (GPS) + tópicos 1–5, 8 e 9 do PDF, renumerados 1–7 | PDF |
+| 1 · Vistoria | Empreendimento (texto livre: os nomes exatos ainda não estão definidos), **Cadastro nº**, **coordenada (GPS) — ao capturar, preenche UF e município pela malha do IBGE**, UF e município (lista do IBGE da UF escolhida; vale também nos endereços), data da vistoria, coordenada (GPS) + tópicos 1–5, 8 e 9 do PDF, renumerados 1–7 | PDF |
 | 2 · Proprietário e imóvel | Pessoas (lista: papel, nome, RG + órgão, CPF validado, estado civil, cônjuge se casado/união estável, telefone, endereço completo) e Imóvel (denominação, matrícula, livro, folha, cartório, endereço completo, SIGEF, CAR) | pedido do Fernando |
 | 3 · Fotos | Só da galeria (02/12: sem o botão de câmera); foto numerada, grupo (área vistoriada, acesso, uso do solo, benfeitorias, interferências, pontos críticos, restrição, referência de mercado), observação | tópico 7 do PDF |
 | Encerrar | Conferência do que falta, técnico responsável (só o nome; a data é a da vistoria); "nova visita"; exportar; arquivar | tópico 9 do PDF (sem assinatura nem registro, 02/12) |
@@ -68,3 +68,15 @@ Fluxo (02/12): o escritório devolve o próprio .zip ao técnico (ou o técnico 
 
 **No escritório (a fazer):** mesmo id = mesmo cadastro → a revisão entra como nova versão; a anterior fica guardada;
 mostrar o que mudou a partir do `historico` (entradas depois da última importação).
+
+## 7. UF e município pelo GPS
+- `campo/malhas/`: limites do IBGE (qualidade intermediária, coordenadas com 4 casas ≈ 11 m): `BR.json` (UFs) e `<UF>.json`
+  (municípios), gerados por `node ferramentas/malhas-ibge.js [UFs]`. Nomes iguais aos de `municipios.js` (conferido: 0 diferenças).
+- Ao capturar a coordenada: acha a UF em `BR.json` e o município no arquivo da UF; preenche os dois (histórico registra o
+  que havia antes) e grava `cab.local_ibge` (código IBGE, fonte, quando). Perto de divisa, conferir.
+- Sem internet: `BR.json` e as UFs de `UFS_OFFLINE` (`formulario.js`: PB, CE, PE, RN) são baixados quando o app abre
+  com sinal e ficam guardados; outra UF precisa de sinal uma vez. Sem malha, o app avisa e a escolha é manual.
+
+## 8. Lista de fichas
+Cada ficha mostra: Cadastro nº (e denominação, se houver), **proprietário/possuidor (ou ocupante da Parte 1)**, município,
+data, fotos, revisão, exportada, pendências.

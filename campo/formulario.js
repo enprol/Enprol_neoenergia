@@ -10,7 +10,8 @@
    Opções: outro:true      → acrescenta "Outro" com campo de texto
            nenhum:"..."    → opção que exclui as demais (ex.: "Não identificado")
            se:{q:"id", v:"valor"} → só aparece quando a pergunta id tem esse valor */
-window.VERSAO_FORM = 3;   // v3 (02/12): Cadastro nº; UF antes do município (lista do IBGE)
+window.VERSAO_FORM = 4;   // v4 (02/12): coordenada antes de UF/município, que o GPS preenche
+// v3   // v3 (02/12): Cadastro nº; UF antes do município (lista do IBGE)
 // v2   // v2 (02/12): empreendimento em texto livre; encerramento só com o técnico
 
 var UFS = ["AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"];
@@ -29,10 +30,11 @@ window.FORM = [
   { parte:1, id:"cab", t:"Empreendimento e vistoria", q:[
     { id:"empreendimento", t:"Empreendimento (descrição)", tipo:"texto", obrig:true, dica:"Ex.: LT 230 kV Milagres – Coremas. Os nomes exatos ainda não estão definidos." },
     { id:"cadastro", t:"Cadastro nº", tipo:"texto", curto:true, obrig:true },
+    { id:"ponto", t:"Coordenada geográfica do ponto vistoriado", tipo:"gps", obrig:true, preenche:{ uf:"uf", municipio:"municipio" },
+      dica:"Ao capturar, UF e município são preenchidos pela malha do IBGE (confira)." },
     { id:"uf", t:"UF", tipo:"select", op:UFS, curto:true, obrig:true },
     { id:"municipio", t:"Município", tipo:"municipio", uf:"uf", obrig:true },
-    { id:"data", t:"Data da vistoria", tipo:"data", obrig:true },
-    { id:"ponto", t:"Coordenada geográfica do ponto vistoriado", tipo:"gps", obrig:true }
+    { id:"data", t:"Data da vistoria", tipo:"data", obrig:true }
   ]},
   { parte:1, id:"ident", n:1, t:"Identificação preliminar da área / imóvel", q:[
     { id:"matricula", t:"Matrícula", tipo:"texto" },
@@ -143,6 +145,9 @@ window.FORM = [
     { id:"tecnico", t:"Técnico responsável", tipo:"texto", obrig:true },
   ]}
 ];
+
+// UFs cujos limites de município ficam guardados no aparelho para funcionar sem internet (as outras: baixadas no 1º uso com sinal)
+window.UFS_OFFLINE = ["PB", "CE", "PE", "RN"];
 
 window.PARTES = [
   { n:1, t:"Vistoria", ic:"①" },

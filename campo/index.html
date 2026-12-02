@@ -78,6 +78,8 @@ nav.partes button.ok .pg{color:var(--ok)}
 .lista-fichas .ficha:first-of-type{border-top:0}
 .ficha .info{flex:1;min-width:0}
 .ficha .nome{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ficha .quem{font-size:14px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ficha .quem small{color:var(--tx2);font-weight:600;margin-right:4px}
 .ficha .meta{font-size:13px;color:var(--tx2)}
 .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-left:4px}
 .tag.env{background:var(--okc);color:var(--ok)}
@@ -143,7 +145,7 @@ var dbFoto = function(h){ return tx("fotos", "readonly", function(s){ return s.g
 var dbGravarFoto = function(o){ return tx("fotos", "readwrite", function(s){ return s.put(o); }); };
 
 var _tGrav = null;
-function salvar(){ if(!F) return; F.atualizadaEm = new Date().toISOString(); clearTimeout(_tGrav); _tGrav = setTimeout(function(){ dbGravar(F).catch(function(e){ toast("Erro ao salvar: " + e.message); }); }, 300); atualizarProgresso(); }
+function salvar(){ if(!F) return; F.atualizadaEm = new Date().toISOString(); var alvo = F; clearTimeout(_tGrav); _tGrav = setTimeout(function(){ dbGravar(alvo).catch(function(e){ toast("Erro ao salvar: " + e.message); }); }, 300); atualizarProgresso(); }
 function toast(t){ var e = document.getElementById("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(function(){ e.classList.remove("on"); }, 2600); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
@@ -257,22 +259,25 @@ function render(){
   if(PARTE === 3) carregarMiniaturas();
 }
 function irParte(n){ PARTE = n; render(); window.scrollTo(0, 0); }
+function quemFicha(f){ var r = f.r || {}, ls = (r.pessoas && r.pessoas.lista) || [], pr = ls.filter(function(x){ return x.nome; })[0];
+  if(pr) return { rot:(pr.papel || "Proprietário(a)").replace(/\s*\/.*$/, ""), nome:pr.nome + (ls.filter(function(x){ return x.nome; }).length > 1 ? " e outros" : "") };
+  var oc = r.ident && r.ident.ocupante; return oc ? { rot:"Ocupante", nome:oc } : null; }
 function tituloFicha(f){ var r = f.r || {}, im = r.imovel || {}, id = r.ident || {}, cab = r.cab || {};
   if(cab.cadastro) return "Cadastro nº " + cab.cadastro + (im.denominacao ? " · " + im.denominacao : "");
-  return im.denominacao || id.localidade || id.ocupante || ((r.pessoas && r.pessoas.lista && r.pessoas.lista[0] && r.pessoas.lista[0].nome) || "") || (cab.municipio ? "Vistoria em " + cab.municipio : "Ficha sem nome"); }
+  return im.denominacao || id.localidade || (cab.municipio ? "Vistoria em " + cab.municipio : "Ficha sem número"); }   // o nome da pessoa vai na linha de baixo (quemFicha)
 
 /* ===================== lista de fichas ===================== */
 function renderLista(){
   document.getElementById("nav").classList.add("oculto"); document.getElementById("btVoltar").classList.add("oculto");
   document.getElementById("tt").textContent = "Ficha de Campo"; document.getElementById("sub").textContent = "NEOENERGIA · pré-cadastro";
   var ls = FICHAS.filter(function(f){ return !!f.arquivada === VER_ARQ; }).sort(function(a, b){ return b.atualizadaEm < a.atualizadaEm ? -1 : 1; });
-  var h = '<div style="display:flex;gap:10px;margin-bottom:14px"><button class="btn" style="flex:2" onclick="criarFicha()">+ Nova ficha</button><button class="btn sec" style="flex:1" onclick="document.getElementById(\'inImportar\').click()">📥 Importar .zip</button></div>';
+  var h = '<div style="display:flex;gap:10px;margin-bottom:14px"><button class="btn" style="flex:2" onclick="criarFicha()">+ Nova ficha</button><button class="btn sec" style="flex:1" onclick="document.getElementById(\'inImportar\').click()">📥 Importar</button></div>';
   h += '<section class="card"><h2>' + (VER_ARQ ? "Fichas arquivadas" : "Fichas neste aparelho") + '<span class="cont">' + ls.length + '</span></h2><div class="lista-fichas">';
   if(!ls.length) h += '<div class="vazio">' + (VER_ARQ ? "Nenhuma ficha arquivada." : "Nenhuma ficha ainda. Toque em “Nova ficha” para começar.") + '</div>';
   ls.forEach(function(f){
     var fAnt = F; F = f; var np = [1,2,3,4].reduce(function(a, n){ return a + pendencias(n).length; }, 0); F = fAnt;
     var cab = (f.r && f.r.cab) || {};
-    h += '<div class="ficha"><div class="info" onclick="abrir(\'' + f.id + '\')"><div class="nome">' + esc(tituloFicha(f)) + '</div><div class="meta">' + esc([cab.municipio, cab.data].filter(Boolean).join(" · ")) + ' · ' + f.fotos.length + ' foto(s)' +
+    h += '<div class="ficha"><div class="info" onclick="abrir(\'' + f.id + '\')"><div class="nome">' + esc(tituloFicha(f)) + '</div>' + (function(q){ return q ? '<div class="quem"><small>' + esc(q.rot) + ':</small> ' + esc(q.nome) + '</div>' : '<div class="quem" style="color:var(--tx2)">proprietário/ocupante não informado</div>'; })(quemFicha(f)) + '<div class="meta">' + esc([cab.municipio, cab.data].filter(Boolean).join(" · ")) + ' · ' + f.fotos.length + ' foto(s)' +
       (f.revisao ? '<span class="tag pend">rev. ' + f.revisao + '</span>' : "") + (f.enviadaEm ? '<span class="tag env">exportada</span>' : "") + (np ? '<span class="tag pend">' + np + ' pendência(s)</span>' : '<span class="tag env">completa</span>') + '</div></div>' +
       '<button class="btn fraco" onclick="abrir(\'' + f.id + '\')">Abrir</button></div>';
   });
@@ -364,8 +369,30 @@ function lerGPS(maxIdade){ return new Promise(function(ok){
   if(!navigator.geolocation) return ok(null);
   navigator.geolocation.getCurrentPosition(function(pos){ var c = pos.coords; ULTIMO_GPS = { lat:c.latitude, lon:c.longitude, prec:c.accuracy, alt:c.altitude, rumo:c.heading, em:new Date(pos.timestamp).toISOString(), fonte:"aparelho" }; ULTIMO_GPS.utm = utm(c.latitude, c.longitude); ok(ULTIMO_GPS); },
     function(){ ok(null); }, { enableHighAccuracy:true, timeout:15000, maximumAge:0 }); }); }
+async function preencherLocal(p, g){
+  var q = qDe(p); if(!q || !q.preenche) return;
+  var base = p.slice(0, -1), loc = null;
+  try{ loc = await localizar(g.lat, g.lon); }catch(e){ toast("Sem a malha do IBGE desta região (precisa de internet uma vez). Escolha UF e município à mão."); return; }
+  if(!loc){ toast("Coordenada fora dos limites do IBGE — escolha UF e município à mão."); return; }
+  var antes = [get(base.concat(q.preenche.uf)), get(base.concat(q.preenche.municipio))].filter(Boolean).join("/");
+  set(base.concat(q.preenche.uf), loc.uf); set(base.concat(q.preenche.municipio), loc.municipio);
+  set(base.concat("local_ibge"), { uf:loc.uf, municipio:loc.municipio, codigo:loc.codigo, em:new Date().toISOString(), fonte:"malha IBGE (intermediária)" }, false);
+  redesenharSecao(p[0]);
+  var agora = [loc.uf, loc.municipio].filter(Boolean).join("/");
+  toast("Local: " + agora + (antes && antes !== agora ? " (antes: " + antes + ")" : "") + " — confira");
+}
 function capturarGPS(p, b){ b.disabled = true; b.textContent = "Lendo GPS…";
-  lerGPS(0).then(function(g){ b.disabled = false; b.textContent = "📍 Capturar"; if(!g){ toast("Não foi possível ler o GPS. Ligue a localização e tente de novo."); return; } set(p, g); redesenharSecao(p[0]); toast("Coordenada registrada (±" + Math.round(g.prec) + " m)"); }); }
+  lerGPS(0).then(function(g){ b.disabled = false; b.textContent = "📍 Capturar"; if(!g){ toast("Não foi possível ler o GPS. Ligue a localização e tente de novo."); return; } set(p, g); preencherLocal(p, g); redesenharSecao(p[0]); toast("Coordenada registrada (±" + Math.round(g.prec) + " m)"); }); }
+/* UF e município a partir da coordenada: malhas do IBGE em malhas/ (geradas por ferramentas/malhas-ibge.js) */
+var MALHAS = {};
+function malha(nome){ if(MALHAS[nome]) return MALHAS[nome];
+  MALHAS[nome] = fetch("malhas/" + nome + ".json").then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).catch(function(e){ delete MALHAS[nome]; throw e; }); return MALHAS[nome]; }
+function dentro(lon, lat, anel){ var d = false; for(var i = 0, j = anel.length - 1; i < anel.length; j = i++){ var xi = anel[i][0], yi = anel[i][1], xj = anel[j][0], yj = anel[j][1];
+  if(((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) d = !d; } return d; }
+function achar(m, lon, lat){ for(var i = 0; i < m.itens.length; i++){ var it = m.itens[i], b = it.b; if(lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3]) continue;
+  for(var k = 0; k < it.p.length; k++) if(dentro(lon, lat, it.p[k])) return it; } return null; }
+async function localizar(lat, lon){ var br = await malha("BR"), uf = achar(br, lon, lat); if(!uf) return null; var mu = achar(await malha(uf.n), lon, lat); return { uf:uf.n, municipio:mu ? mu.n : "", codigo:mu ? mu.c : "" }; }
+
 function utm(lat, lon){
   var a = 6378137, f = 1 / 298.257222101, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
   var zona = Math.floor((lon + 180) / 6) + 1, lon0 = (zona - 1) * 6 - 180 + 3, fi = lat * Math.PI / 180, dl = (lon - lon0) * Math.PI / 180;
@@ -526,6 +553,7 @@ async function concluirImport(file, r, nova, local, tipo, motivo){
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
   render();
   if("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(function(){});
+  if(navigator.onLine) setTimeout(function(){ ["BR"].concat(window.UFS_OFFLINE || []).forEach(function(n){ malha(n).catch(function(){}); }); }, 3000);
 })();
 </script>
 </body>

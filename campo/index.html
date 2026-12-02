@@ -14,7 +14,7 @@
   --linha:#d5dee8; --ok:#1d8a4e; --okc:#e4f5eb; --pend:#b26a00; --pendc:#fff4e0; --err:#ae3f38;
   --raio:12px; --sombra:0 1px 3px rgba(10,40,70,.12);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}   /* sem zoom de dois toques */
 html,body{margin:0;background:var(--fundo);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit}
@@ -74,8 +74,13 @@ nav.partes button .ic{font-size:18px;line-height:20px}
 nav.partes button .pg{font-size:11px;font-weight:500}
 nav.partes button.on{background:var(--claro);color:var(--azul)}
 nav.partes button.ok .pg{color:var(--ok)}
-.lista-fichas .ficha{padding:12px 14px;border-top:1px solid #eef2f6;display:flex;gap:10px;align-items:center}
-.lista-fichas .ficha:first-of-type{border-top:0}
+.lista-fichas .linha{position:relative;overflow:hidden;border-top:1px solid #eef2f6}
+.lista-fichas .linha:first-of-type{border-top:0}
+.lista-fichas .lixo{visibility:hidden;position:absolute;top:0;right:0;bottom:0;width:84px;border:0;background:#d63a32;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;cursor:pointer}
+.lista-fichas .lixo svg{width:26px;height:26px}
+.lista-fichas .ficha{position:relative;background:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center;transition:transform .2s ease;touch-action:pan-y;user-select:none}
+.lista-fichas .ficha.arrastando{transition:none}
+.lista-fichas .linha.mostra .lixo{visibility:visible}
 .ficha .info{flex:1;min-width:0}
 .ficha .nome{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ficha .quem{font-size:14px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -94,7 +99,7 @@ nav.partes button.ok .pg{color:var(--ok)}
 .foto .geo{position:absolute;right:6px;top:6px;font-size:11px;border-radius:6px;padding:2px 6px;color:#fff;background:rgba(29,138,78,.9)}
 .foto .geo.sem{background:rgba(174,63,56,.9)}
 .foto .cx2{padding:8px}
-.foto select,.foto textarea{width:100%;font:13px system-ui;border:1px solid var(--linha);border-radius:8px;padding:6px;margin-top:4px}
+.foto select,.foto textarea{width:100%;font:16px system-ui;border:1px solid var(--linha);border-radius:8px;padding:6px;margin-top:4px}
 .foto textarea{min-height:52px}
 .foto .acoes{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--tx2);margin-top:4px}
 .foto .acoes button{border:0;background:none;color:var(--err);font-weight:600;padding:4px}
@@ -142,6 +147,7 @@ function tx(store, modo, fn){ return new Promise(function(ok, er){ var t = DB.tr
 var dbTodas = function(){ return tx("fichas", "readonly", function(s){ return s.getAll(); }); };
 var dbGravar = function(f){ return tx("fichas", "readwrite", function(s){ return s.put(f); }); };
 var dbFoto = function(h){ return tx("fotos", "readonly", function(s){ return s.get(h); }); };
+var dbApagar = function(store, k){ return tx(store, "readwrite", function(s){ return s.delete(k); }); };
 var dbGravarFoto = function(o){ return tx("fotos", "readwrite", function(s){ return s.put(o); }); };
 
 var _tGrav = null;
@@ -277,14 +283,41 @@ function renderLista(){
   ls.forEach(function(f){
     var fAnt = F; F = f; var np = [1,2,3,4].reduce(function(a, n){ return a + pendencias(n).length; }, 0); F = fAnt;
     var cab = (f.r && f.r.cab) || {};
-    h += '<div class="ficha"><div class="info" onclick="abrir(\'' + f.id + '\')"><div class="nome">' + esc(tituloFicha(f)) + '</div>' + (function(q){ return q ? '<div class="quem"><small>' + esc(q.rot) + ':</small> ' + esc(q.nome) + '</div>' : '<div class="quem" style="color:var(--tx2)">proprietário/ocupante não informado</div>'; })(quemFicha(f)) + '<div class="meta">' + esc([cab.municipio, cab.data].filter(Boolean).join(" · ")) + ' · ' + f.fotos.length + ' foto(s)' +
+    h += '<div class="linha"><button class="lixo" type="button" onclick="excluirFicha(\'' + f.id + '\')" aria-label="Excluir ficha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>Excluir</button><div class="ficha" data-id="' + f.id + '"><div class="info" onclick="abrirSeFechada(\'' + f.id + '\', this)"><div class="nome">' + esc(tituloFicha(f)) + '</div>' + (function(q){ return q ? '<div class="quem"><small>' + esc(q.rot) + ':</small> ' + esc(q.nome) + '</div>' : '<div class="quem" style="color:var(--tx2)">proprietário/ocupante não informado</div>'; })(quemFicha(f)) + '<div class="meta">' + esc([cab.municipio, cab.data].filter(Boolean).join(" · ")) + ' · ' + f.fotos.length + ' foto(s)' +
       (f.revisao ? '<span class="tag pend">rev. ' + f.revisao + '</span>' : "") + (f.enviadaEm ? '<span class="tag env">exportada</span>' : "") + (np ? '<span class="tag pend">' + np + ' pendência(s)</span>' : '<span class="tag env">completa</span>') + '</div></div>' +
-      '<button class="btn fraco" onclick="abrir(\'' + f.id + '\')">Abrir</button></div>';
+      '<button class="btn fraco" onclick="abrirSeFechada(\'' + f.id + '\', this)">Abrir</button></div></div>';
   });
   h += '</div></section>';
   h += '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn fraco" style="flex:1" onclick="VER_ARQ=!VER_ARQ;renderLista()">' + (VER_ARQ ? "Ver fichas ativas" : "Ver arquivadas") + '</button></div>';
   h += '<p class="rodape-app">ENPROL · Ficha de Campo NEOENERGIA · formulário v' + window.VERSAO_FORM + ' · aparelho ' + esc(aparelho()) + '<br>Os dados ficam só neste aparelho até você exportar.</p>';
   document.getElementById("main").innerHTML = h;
+}
+/* ---- excluir: arrastar para a esquerda mostra a lixeira ---- */
+var ABERTA = null;
+function fecharArrasto(){ if(ABERTA){ var f = ABERTA; f.style.transform = ""; ABERTA = null; setTimeout(function(){ if(ABERTA !== f) f.parentNode.classList.remove("mostra"); }, 220); } }
+function abrirSeFechada(id, el){ var fi = el.closest(".ficha"); if(ABERTA){ fecharArrasto(); return; } abrir(id); }
+(function(){
+  var alvo = null, x0 = 0, y0 = 0, dx = 0, horiz = null, base = 0;
+  document.addEventListener("pointerdown", function(e){ var f = e.target.closest(".lista-fichas .ficha"); if(!f) { if(!e.target.closest(".lixo")) fecharArrasto(); return; }
+    if(ABERTA && ABERTA !== f) fecharArrasto(); alvo = f; x0 = e.clientX; y0 = e.clientY; dx = 0; horiz = null; base = (ABERTA === f) ? -84 : 0; });
+  document.addEventListener("pointermove", function(e){ if(!alvo) return; var mx = e.clientX - x0, my = e.clientY - y0;
+    if(horiz === null){ if(Math.abs(mx) < 8 && Math.abs(my) < 8) return; horiz = Math.abs(mx) > Math.abs(my); if(horiz){ alvo.classList.add("arrastando"); alvo.parentNode.classList.add("mostra"); } }
+    if(!horiz) return; dx = Math.max(-110, Math.min(0, base + mx)); alvo.style.transform = "translateX(" + dx + "px)"; });
+  function soltar(){ if(!alvo) return; var f = alvo; alvo = null; f.classList.remove("arrastando"); if(!horiz) return;
+    if(dx < -42){ f.style.transform = "translateX(-84px)"; ABERTA = f; } else { f.style.transform = ""; if(ABERTA === f) ABERTA = null; setTimeout(function(){ if(ABERTA !== f) f.parentNode.classList.remove("mostra"); }, 220); }
+    var bloq = function(ev){ ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener("click", bloq, true); setTimeout(function(){ document.removeEventListener("click", bloq, true); }, 0); }
+  document.addEventListener("pointerup", soltar); document.addEventListener("pointercancel", soltar);
+})();
+async function excluirFicha(id){
+  var f = FICHAS.filter(function(x){ return x.id === id; })[0]; if(!f) return;
+  var q = (quemFicha(f) || {}).nome, nome = tituloFicha(f) + (q ? " — " + q : "");
+  if(!confirm("Excluir a ficha \"" + nome + "\"?\n\n" + (f.enviadaEm ? "" : "ATENÇÃO: esta ficha ainda não foi exportada.\n") + "Ela e as fotos dela serão apagadas deste aparelho e não podem ser recuperadas.")){ fecharArrasto(); return; }
+  var outras = FICHAS.filter(function(x){ return x.id !== id; }), usadas = {};
+  outras.forEach(function(x){ (x.fotos || []).concat(x.fotosRetiradas || []).forEach(function(ft){ usadas[ft.hash] = 1; }); });
+  var minhas = (f.fotos || []).concat(f.fotosRetiradas || []).map(function(ft){ return ft.hash; }).filter(function(hh){ return !usadas[hh]; });
+  try{ await dbApagar("fichas", id); for(var i = 0; i < minhas.length; i++) await dbApagar("fotos", minhas[i]); }
+  catch(e){ toast("Não foi possível excluir: " + e.message); return; }
+  FICHAS = outras; ABERTA = null; renderLista(); toast("Ficha excluída");
 }
 function criarFicha(){ F = novaFicha(); FICHAS.push(F); dbGravar(F); PARTE = 1; render(); window.scrollTo(0,0); }
 function nomeArq(f){ var c = f.r && f.r.cab && f.r.cab.cadastro, t = c ? "Cad" + c : tituloFicha(f); return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "ficha"; }

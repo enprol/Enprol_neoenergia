@@ -27,7 +27,10 @@ Perguntas e opções ficam em `campo/formulario.js` (só dados); o motor em `cam
 - **Histórico**: toda mudança de campo grava antes/depois/quando (texto: ao sair do campo).
 - **Origem de cada foto**: nome original, tamanho, data do arquivo, hash do original e da cópia, aparelho, GPS do
   aparelho (foto recém-tirada) e GPS/data do EXIF (quando a foto traz). Foto repetida é recusada.
-- Nada é apagado: "Tirar" foto e "Arquivar" ficha guardam o registro.
+- "Tirar" foto e "Arquivar" ficha guardam o registro. **Excluir** (02/12, pedido do Fernando): na lista, arrastar a ficha
+  para a esquerda mostra a lixeira; confirmando, a ficha e as fotos que só ela usa são apagadas do aparelho (sem volta;
+  o aviso diz se ela ainda não foi exportada).
+- Sem zoom de dois toques (`touch-action: manipulation`); campos com letra de 16 px (o iPhone dá zoom em letra menor).
 - Exportar: pacote `.zip` (ver §5).
 
 ## 3. Para depois (fase de cadastro, pós-leilão)

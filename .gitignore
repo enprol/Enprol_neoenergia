@@ -1,0 +1,13 @@
+# confidencial / dados reais: nunca no git (repositório público)
+_privado/
+base/
+dados-reais/
+saidas/
+*.pem
+*.key
+.env*
+
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

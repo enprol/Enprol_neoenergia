@@ -2,11 +2,12 @@
 
 > Estado atual, curto (≤ 8 KB). Reescrito, nunca acumulado.
 
-02/12/2026: **ficha de campo de celular (formulário v2)** em `campo/` (pré-cadastro, a partir do PDF do Fernando). **Publicada** em https://enprol.github.io/Enprol_neoenergia/campo/ (GitHub Pages, push em `main` publica em ~1 min).
+02/12/2026: **ficha de campo de celular (formulário v3)** em `campo/` (pré-cadastro, a partir do PDF do Fernando). **Publicada** em https://enprol.github.io/Enprol_neoenergia/campo/ (GitHub Pages, push em `main` publica em ~1 min).
 
 ## Onde estamos
 - Decisão: página e repositório próprios, separados da INFRA (`docs/ARQUITETURA.md`).
-- `campo/`: `index.html` (motor), `formulario.js` (perguntas — mudar aqui), `pacote.js` (exporta e importa o .zip; o escritório usa o mesmo), `sw.js`, `manifest.webmanifest`, `icone.svg`, `logo-enprol.jpg`.
+- `campo/`: `index.html` (motor), `formulario.js` (perguntas — mudar aqui), `pacote.js` (exporta e importa o .zip; o escritório usa o mesmo), `municipios.js` (IBGE por UF), `sw.js`, `manifest.webmanifest`, `icone.svg`, `logo-enprol.jpg`.
+- Corrigir/complementar: importar o .zip no celular → revisão N (`docs/CAMPO.md` §6).
 - Especificação e decisões: `docs/CAMPO.md`. Perguntas em aberto lá no §4.
 - Testado no navegador do computador (375 px): escolhas, condicionais, CPF, lista de pessoas, foto, persistência, .zip.
   No endereço publicado o service worker ativa (offline). **Não testado ainda:** celular de verdade, GPS real, instalação.

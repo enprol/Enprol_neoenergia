@@ -10,7 +10,8 @@
    Opções: outro:true      → acrescenta "Outro" com campo de texto
            nenhum:"..."    → opção que exclui as demais (ex.: "Não identificado")
            se:{q:"id", v:"valor"} → só aparece quando a pergunta id tem esse valor */
-window.VERSAO_FORM = 2;   // v2 (02/12): empreendimento em texto livre; encerramento só com o técnico
+window.VERSAO_FORM = 3;   // v3 (02/12): Cadastro nº; UF antes do município (lista do IBGE)
+// v2   // v2 (02/12): empreendimento em texto livre; encerramento só com o técnico
 
 var UFS = ["AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"];
 var ENDERECO = [
@@ -18,8 +19,8 @@ var ENDERECO = [
   { id:"numero", t:"Número", tipo:"texto", curto:true },
   { id:"complemento", t:"Complemento", tipo:"texto", curto:true },
   { id:"bairro", t:"Bairro / localidade / distrito", tipo:"texto" },
-  { id:"municipio", t:"Município", tipo:"texto" },
   { id:"uf", t:"UF", tipo:"select", op:UFS, curto:true },
+  { id:"municipio", t:"Município", tipo:"municipio", uf:"uf" },
   { id:"cep", t:"CEP", tipo:"texto", mascara:"cep", curto:true }
 ];
 
@@ -27,8 +28,9 @@ window.FORM = [
   /* ===================== PARTE 1 — VISTORIA ===================== */
   { parte:1, id:"cab", t:"Empreendimento e vistoria", q:[
     { id:"empreendimento", t:"Empreendimento (descrição)", tipo:"texto", obrig:true, dica:"Ex.: LT 230 kV Milagres – Coremas. Os nomes exatos ainda não estão definidos." },
-    { id:"municipio", t:"Município", tipo:"texto", obrig:true },
+    { id:"cadastro", t:"Cadastro nº", tipo:"texto", curto:true, obrig:true },
     { id:"uf", t:"UF", tipo:"select", op:UFS, curto:true, obrig:true },
+    { id:"municipio", t:"Município", tipo:"municipio", uf:"uf", obrig:true },
     { id:"data", t:"Data da vistoria", tipo:"data", obrig:true },
     { id:"ponto", t:"Coordenada geográfica do ponto vistoriado", tipo:"gps", obrig:true }
   ]},

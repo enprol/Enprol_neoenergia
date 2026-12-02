@@ -1,14 +1,14 @@
 # Aba Campo — ficha de celular
 
-Versão 2, 02/12/2026. Base: **"Ficha de Campo Pré-Cadastro"** (PDF do Fernando, tópicos 1 a 9), pré-leilão.
+Versão 3, 02/12/2026. Base: **"Ficha de Campo Pré-Cadastro"** (PDF do Fernando, tópicos 1 a 9), pré-leilão.
 Perguntas e opções ficam em `campo/formulario.js` (só dados); o motor em `campo/index.html`.
 
 ## 1. Como está organizada (3 partes + encerramento)
 | Parte | Conteúdo | Origem |
 |---|---|---|
-| 1 · Vistoria | Empreendimento (texto livre: os nomes exatos ainda não estão definidos), município/UF, data da vistoria, coordenada (GPS) + tópicos 1–5, 8 e 9 do PDF, renumerados 1–7 | PDF |
+| 1 · Vistoria | Empreendimento (texto livre: os nomes exatos ainda não estão definidos), **Cadastro nº**, UF e município (lista do IBGE da UF escolhida; vale também nos endereços), data da vistoria, coordenada (GPS) + tópicos 1–5, 8 e 9 do PDF, renumerados 1–7 | PDF |
 | 2 · Proprietário e imóvel | Pessoas (lista: papel, nome, RG + órgão, CPF validado, estado civil, cônjuge se casado/união estável, telefone, endereço completo) e Imóvel (denominação, matrícula, livro, folha, cartório, endereço completo, SIGEF, CAR) | pedido do Fernando |
-| 3 · Fotos | Câmera ou galeria; foto numerada, grupo (área vistoriada, acesso, uso do solo, benfeitorias, interferências, pontos críticos, restrição, referência de mercado), observação | tópico 7 do PDF |
+| 3 · Fotos | Só da galeria (02/12: sem o botão de câmera); foto numerada, grupo (área vistoriada, acesso, uso do solo, benfeitorias, interferências, pontos críticos, restrição, referência de mercado), observação | tópico 7 do PDF |
 | Encerrar | Conferência do que falta, técnico responsável (só o nome; a data é a da vistoria); "nova visita"; exportar; arquivar | tópico 9 do PDF (sem assinatura nem registro, 02/12) |
 
 **Numeração:** o PDF pula do 5 para o 7 (não tem 6). No app: 1 Identificação, 2 Acesso, 3 Terra, 4 Benfeitorias,
@@ -54,3 +54,17 @@ Por que .zip e não um JSON só (como a ficha da INFRA): fotos em binário (JSON
 dezenas de fotos passa fácil do limite de envio do WhatsApp), um arquivo só, abre no Windows para conferir.
 Na importação `PACOTE_CAMPO.ler(arquivo)` confere tudo pelo SHA-256 (arquivo alterado ou corrompido é recusado),
 aceita o .zip recompactado no computador (deflate, com pasta na frente) e avisa o que faltar. Testes: `node --test test/pacote.test.js`.
+
+## 6. Corrigir ou complementar uma ficha já enviada
+Fluxo (02/12): o escritório devolve o próprio .zip ao técnico (ou o técnico usa o que exportou).
+1. Na tela inicial, **📥 Importar .zip** → o app confere o pacote (SHA-256) e pergunta **Corrigir** ou **Complementar**
+   e, opcional, o que precisa ser feito.
+2. A ficha abre com uma faixa "Correção — revisão N: …". Corrige campos, acrescenta fotos, registra nova visita;
+   cada mudança vai para o histórico com antes e depois.
+3. **Exportar** gera `NEO_Campo_Cad<nº>_<data>_rev<N>.zip` com o **mesmo id da ficha**, `revisao` = N e a lista
+   `revisoes` (tipo, motivo, de qual arquivo veio, aparelho, quando foi exportada).
+4. Se o aparelho já tinha a mesma ficha, a cópia dele vai para as arquivadas (id `<id>-antes-…`), não é apagada.
+5. Ficha exportada e alterada depois, sem importar, também vira revisão na próxima exportação ("Alteração após exportar").
+
+**No escritório (a fazer):** mesmo id = mesmo cadastro → a revisão entra como nova versão; a anterior fica guardada;
+mostrar o que mudou a partir do `historico` (entradas depois da última importação).

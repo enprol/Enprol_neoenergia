@@ -125,7 +125,8 @@ nav.partes button.ok .pg{color:var(--ok)}
 <main id="main"></main>
 <nav class="partes oculto" id="nav"></nav>
 <div class="toast" id="toast"></div>
-<input type="file" id="inImportar" accept=".zip,.json" class="oculto">
+<input type="file" id="inImportar" accept=".zip,application/zip" class="oculto" onchange="importar(this)">
+<script src="municipios.js"></script>
 <script src="formulario.js"></script>
 <script src="pacote.js"></script>
 <script>
@@ -213,6 +214,10 @@ function campo(q, base){
     h += '<input class="tx" ' + (q.mascara ? 'inputmode="numeric" data-mask="' + q.mascara + '" ' : "") + (q.tipo === "data" ? 'inputmode="numeric" data-mask="data" placeholder="dd/mm/aaaa" ' : "") + 'data-acao="tx" data-p="' + P(p) + '" value="' + esc(v || "") + '">';
   } else if(q.tipo === "longo"){
     h += '<textarea class="tx" data-acao="tx" data-p="' + P(p) + '">' + esc(v || "") + '</textarea>';
+  } else if(q.tipo === "municipio"){
+    var uf = get(base.concat(q.uf || "uf")), lista = uf && window.__MUNICIPIOS_UF__ && window.__MUNICIPIOS_UF__[uf] ? window.__MUNICIPIOS_UF__[uf].split("|") : null;
+    if(!lista) h += '<select class="tx" disabled><option>Escolha a UF primeiro</option></select>';
+    else h += '<select class="tx" data-acao="tx" data-p="' + P(p) + '"><option value=""></option>' + (v && lista.indexOf(v) < 0 ? '<option selected>' + esc(v) + '</option>' : "") + lista.map(function(o){ return '<option' + (v === o ? " selected" : "") + '>' + esc(o) + '</option>'; }).join("") + '</select>';
   } else if(q.tipo === "select"){
     h += '<select class="tx" data-acao="tx" data-p="' + P(p) + '"><option value=""></option>' + q.op.map(function(o){ return '<option' + (v === o ? " selected" : "") + '>' + esc(o) + '</option>'; }).join("") + '</select>';
   } else if(q.tipo === "gps"){
@@ -243,6 +248,8 @@ function render(){
   document.getElementById("tt").textContent = tituloFicha(F);
   document.getElementById("sub").textContent = (PARTES.filter(function(p){ return p.n === PARTE; })[0] || {}).t || "";
   var h = FORM.filter(function(s){ return s.parte === PARTE; }).map(secaoHTML).join("");
+  var rv = (F.revisoes || []).filter(function(r){ return !r.exportadaEm; })[0];
+  if(rv) h = '<div class="nota" style="margin:0 0 12px;border-left-color:var(--pend);background:var(--pendc)"><b>' + esc(rv.tipo) + ' — revisão ' + rv.n + '</b>' + (rv.motivo ? ': ' + esc(rv.motivo) : "") + '<br>O que você mudar fica registrado (antes e depois) e vai na próxima exportação.</div>' + h;
   if(PARTE === 4) h = encerrarHTML() + h + enviarHTML();
   m.innerHTML = h;
   document.getElementById("nav").innerHTML = PARTES.map(function(p){ return '<button type="button" data-parte="' + p.n + '" class="' + (p.n === PARTE ? "on" : "") + '" onclick="irParte(' + p.n + ')"><span class="ic">' + p.ic + '</span>' + esc(p.t) + '<span class="pg"></span></button>'; }).join("");
@@ -251,6 +258,7 @@ function render(){
 }
 function irParte(n){ PARTE = n; render(); window.scrollTo(0, 0); }
 function tituloFicha(f){ var r = f.r || {}, im = r.imovel || {}, id = r.ident || {}, cab = r.cab || {};
+  if(cab.cadastro) return "Cadastro nº " + cab.cadastro + (im.denominacao ? " · " + im.denominacao : "");
   return im.denominacao || id.localidade || id.ocupante || ((r.pessoas && r.pessoas.lista && r.pessoas.lista[0] && r.pessoas.lista[0].nome) || "") || (cab.municipio ? "Vistoria em " + cab.municipio : "Ficha sem nome"); }
 
 /* ===================== lista de fichas ===================== */
@@ -258,14 +266,14 @@ function renderLista(){
   document.getElementById("nav").classList.add("oculto"); document.getElementById("btVoltar").classList.add("oculto");
   document.getElementById("tt").textContent = "Ficha de Campo"; document.getElementById("sub").textContent = "NEOENERGIA · pré-cadastro";
   var ls = FICHAS.filter(function(f){ return !!f.arquivada === VER_ARQ; }).sort(function(a, b){ return b.atualizadaEm < a.atualizadaEm ? -1 : 1; });
-  var h = '<button class="btn larg" style="margin-bottom:14px" onclick="criarFicha()">+ Nova ficha</button>';
+  var h = '<div style="display:flex;gap:10px;margin-bottom:14px"><button class="btn" style="flex:2" onclick="criarFicha()">+ Nova ficha</button><button class="btn sec" style="flex:1" onclick="document.getElementById(\'inImportar\').click()">📥 Importar .zip</button></div>';
   h += '<section class="card"><h2>' + (VER_ARQ ? "Fichas arquivadas" : "Fichas neste aparelho") + '<span class="cont">' + ls.length + '</span></h2><div class="lista-fichas">';
   if(!ls.length) h += '<div class="vazio">' + (VER_ARQ ? "Nenhuma ficha arquivada." : "Nenhuma ficha ainda. Toque em “Nova ficha” para começar.") + '</div>';
   ls.forEach(function(f){
     var fAnt = F; F = f; var np = [1,2,3,4].reduce(function(a, n){ return a + pendencias(n).length; }, 0); F = fAnt;
     var cab = (f.r && f.r.cab) || {};
     h += '<div class="ficha"><div class="info" onclick="abrir(\'' + f.id + '\')"><div class="nome">' + esc(tituloFicha(f)) + '</div><div class="meta">' + esc([cab.municipio, cab.data].filter(Boolean).join(" · ")) + ' · ' + f.fotos.length + ' foto(s)' +
-      (f.enviadaEm ? '<span class="tag env">exportada</span>' : "") + (np ? '<span class="tag pend">' + np + ' pendência(s)</span>' : '<span class="tag env">completa</span>') + '</div></div>' +
+      (f.revisao ? '<span class="tag pend">rev. ' + f.revisao + '</span>' : "") + (f.enviadaEm ? '<span class="tag env">exportada</span>' : "") + (np ? '<span class="tag pend">' + np + ' pendência(s)</span>' : '<span class="tag env">completa</span>') + '</div></div>' +
       '<button class="btn fraco" onclick="abrir(\'' + f.id + '\')">Abrir</button></div>';
   });
   h += '</div></section>';
@@ -274,6 +282,7 @@ function renderLista(){
   document.getElementById("main").innerHTML = h;
 }
 function criarFicha(){ F = novaFicha(); FICHAS.push(F); dbGravar(F); PARTE = 1; render(); window.scrollTo(0,0); }
+function nomeArq(f){ var c = f.r && f.r.cab && f.r.cab.cadastro, t = c ? "Cad" + c : tituloFicha(f); return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "ficha"; }
 function migrar(f){ var c = f.r && f.r.cab; if(c && Array.isArray(c.empreendimento)) c.empreendimento = c.empreendimento.join("; "); f.versaoForm = window.VERSAO_FORM; return f; }
 function abrir(id){ F = migrar(FICHAS.filter(function(f){ return f.id === id; })[0]); PARTE = 1; render(); window.scrollTo(0,0); }
 function irLista(){ if(F) dbGravar(F); F = null; Object.keys(URLS).forEach(function(k){ URL.revokeObjectURL(URLS[k]); }); URLS = {}; render(); window.scrollTo(0,0); }
@@ -322,7 +331,10 @@ document.addEventListener("input", function(ev){
   var e = ev.target; if(!e.dataset || e.dataset.acao !== "tx") return;
   if(e.dataset.mask) mascarar(e);
   set(JSON.parse(e.dataset.p), e.value, false);
-  if(e.tagName === "SELECT") redesenharSecao(JSON.parse(e.dataset.p)[0]);
+  if(e.tagName === "SELECT"){ var pp = JSON.parse(e.dataset.p);
+    if(pp[pp.length - 1] === "uf"){ var pm = pp.slice(0, -1).concat("municipio"), mv = get(pm), lm = (window.__MUNICIPIOS_UF__ || {})[e.value];
+      if(mv && !(lm && lm.split("|").indexOf(mv) >= 0)) set(pm, ""); }
+    setTimeout(function(){ redesenharSecao(pp[0]); }, 0); }   // depois do "change" (que grava o histórico)
 });
 document.addEventListener("change", function(ev){
   var e = ev.target; if(!e.dataset || e.dataset.acao !== "tx") return;
@@ -388,7 +400,7 @@ function assinar(p){
 function fotosHTML(s){
   var h = '<section class="card" id="sec-' + s.id + '"><h2>' + esc(s.t) + '<span class="cont">' + F.fotos.length + ' foto(s)</span></h2><div class="corpo">';
   h += '<p class="nota">' + esc(s.nota) + '</p>';
-  h += '<div class="addfotos" style="margin-top:12px"><label class="btn">📷 Tirar foto<input type="file" accept="image/*" capture="environment" onchange="addFotos(this)"></label><label class="btn sec">🖼 Da galeria<input type="file" accept="image/*" multiple onchange="addFotos(this)"></label></div>';
+  h += '<div class="addfotos" style="margin-top:12px"><label class="btn">🖼 Escolher fotos da galeria<input type="file" accept="image/*" multiple onchange="addFotos(this)"></label></div>';
   h += '<div class="fotos-grid">';
   F.fotos.forEach(function(f, i){
     var tem = f.gps || f.exif;
@@ -458,14 +470,54 @@ async function exportar(){
     fotos.push({ hash:f.hash, dados:new Uint8Array(await o.blob.arrayBuffer()) });
     origem.push({ arquivo:"fotos/" + f.hash + ".jpg", hash:f.hash, nomeOriginal:f.original.nome, tamanhoOriginal:f.original.tamanho, modificadoOriginal:f.original.modificado, hashOriginal:f.original.hash,
       entradaEm:f.entradaEm, aparelho:f.aparelho, fonte:"Ficha de Campo NEOENERGIA (celular)", derivadoDe:"original reduzido para " + f.derivado.larguraMax + " px, JPEG " + f.derivado.qualidade }); }
-  var agora = new Date(), ficha = Object.assign({}, F, { exportadaEm:agora.toISOString(), versaoApp:"campo-form" + window.VERSAO_FORM });
+  var agora = new Date();
+  if(F.enviadaEm && F.atualizadaEm > F.enviadaEm && !(F.revisoes || []).some(function(r){ return !r.exportadaEm; })){
+    F.revisoes = F.revisoes || []; F.revisoes.push({ n:(F.revisao || 0) + 1, tipo:"Alteração após exportar", motivo:"", em:agora.toISOString(), aparelho:aparelho() }); }
+  var aberta = (F.revisoes || []).filter(function(r){ return !r.exportadaEm; })[0];
+  if(aberta){ F.revisao = aberta.n; aberta.exportadaEm = agora.toISOString(); }
+  var ficha = Object.assign({}, F, { exportadaEm:agora.toISOString(), versaoApp:"campo-form" + window.VERSAO_FORM });
   var u8 = await PACOTE_CAMPO.montar(ficha, fotos, origem), blob = new Blob([u8], { type:"application/zip" });
-  var nome = "NEO_Campo_" + (tituloFicha(F).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^w]+/g, "_").slice(0, 40)) + "_" + agora.toISOString().slice(0, 10) + ".zip";
+  var nome = "NEO_Campo_" + nomeArq(F) + "_" + agora.toISOString().slice(0, 10) + (F.revisao ? "_rev" + F.revisao : "") + ".zip";
   var file = new File([blob], nome, { type:"application/zip" });
   F.enviadaEm = agora.toISOString(); salvar();
   if(navigator.canShare && navigator.canShare({ files:[file] })){ try{ await navigator.share({ files:[file], title:nome }); render(); return; }catch(e){ if(e.name === "AbortError"){ render(); return; } } }
   var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 10000);
   toast("Pacote salvo: " + nome + " (" + (blob.size / 1048576).toFixed(1) + " MB)"); render();
+}
+
+/* ===================== importar: corrigir ou complementar uma ficha já enviada ===================== */
+async function importar(inp){
+  var file = inp.files && inp.files[0]; inp.value = ""; if(!file) return;
+  var r; try{ r = await PACOTE_CAMPO.ler(file); }catch(e){ alert("Não foi possível importar: " + e.message); return; }
+  var nova = r.ficha, local = FICHAS.filter(function(f){ return f.id === nova.id; })[0];
+  pedirMotivo(nova, local, function(tipo, motivo){ concluirImport(file, r, nova, local, tipo, motivo); });
+}
+function pedirMotivo(nova, local, ok){
+  var d = document.createElement("div"); d.className = "modal";
+  d.innerHTML = '<div class="cx"><b>Importar ' + esc(tituloFicha(nova)) + '</b>' +
+    (local ? '<p class="nota" style="border-left-color:var(--pend);background:var(--pendc)">Este aparelho já tem esta ficha. A cópia daqui vai para as <b>arquivadas</b> (não é apagada) e a do arquivo passa a valer.</p>' : "") +
+    '<p style="margin:12px 0 6px;font-weight:650">Para quê?</p><div class="chips"><button type="button" class="chip um on" data-t="Correção"><span class="cx"></span>Corrigir</button><button type="button" class="chip um" data-t="Complemento"><span class="cx"></span>Complementar</button></div>' +
+    '<p style="margin:12px 0 6px;font-weight:650">O que precisa ser feito? <span class="tipo">(opcional)</span></p><textarea class="tx" placeholder="Ex.: escritório pediu CPF do cônjuge e fotos da porteira"></textarea>' +
+    '<div class="bts"><button class="btn sec">Cancelar</button><button class="btn">Importar</button></div></div>';
+  document.body.appendChild(d);
+  var tipo = "Correção";
+  d.querySelectorAll(".chip").forEach(function(c){ c.onclick = function(){ d.querySelectorAll(".chip").forEach(function(x){ x.classList.remove("on"); }); c.classList.add("on"); tipo = c.getAttribute("data-t"); }; });
+  var bs = d.querySelectorAll(".bts button");
+  bs[0].onclick = function(){ d.remove(); };
+  bs[1].onclick = function(){ var m = d.querySelector("textarea").value.trim(); d.remove(); ok(tipo, m); };
+}
+async function concluirImport(file, r, nova, local, tipo, motivo){
+  var hs = Object.keys(r.fotos);
+  for(var i = 0; i < hs.length; i++){ if(!(await dbFoto(hs[i]))) await dbGravarFoto({ hash:hs[i], blob:new Blob([r.fotos[hs[i]]], { type:"image/jpeg" }), ficha:nova.id, em:new Date().toISOString() }); }
+  if(local){ var copia = Object.assign({}, local, { id:local.id + "-antes-" + uid(), arquivada:true, substituidaEm:new Date().toISOString(), substituidaPor:file.name });
+    await dbGravar(copia); FICHAS.push(copia); FICHAS = FICHAS.filter(function(f){ return f !== local; }); }
+  var agora = new Date().toISOString(), n = (nova.revisao || 0) + 1;
+  nova.arquivada = false; nova.enviadaEm = null;
+  nova.revisoes = (nova.revisoes || []).concat([{ n:n, tipo:tipo, motivo:motivo, em:agora, aparelho:aparelho(), deArquivo:file.name, pacoteCriadoEm:r.pacote && r.pacote.criadoEm }]);
+  nova.historico = (nova.historico || []).concat([{ em:agora, campo:"(importação)", antes:null, depois:tipo + " — revisão " + n + " — " + file.name }]);
+  migrar(nova); await dbGravar(nova); FICHAS.push(nova);
+  if(r.avisos.length) alert("Importada com avisos:\n- " + r.avisos.join("\n- "));
+  F = nova; PARTE = 1; render(); window.scrollTo(0, 0); toast(tipo + ": ficha pronta para editar (revisão " + n + ")");
 }
 
 /* ===================== início ===================== */

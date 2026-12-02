@@ -30,8 +30,8 @@ Cada aba entra quando for usada, na ordem do trabalho: **Campo** → Cadastro Do
 |---|---|
 | Código | este repositório (público) |
 | Dados confidenciais do contrato (TR, contrato, contatos) | `_privado/` (fora do git) e, quando existir, a pasta de configuração da base |
-| Cadastros, fotos, arquivos | base do servidor (pasta NEOENERGIA no Z:, a criar com o OK do Fernando) |
-| App para as máquinas | GitHub Pages deste repositório (como a INFRA), a confirmar ao ligar o servidor |
+| Cadastros, fotos, arquivos | base do servidor: `Z:\#Banco_de_dados_Neoenergia` (definida em 02/12/2026; equivale ao `Z:\INFRA I\#Banco_de_dados_CADASTROS` da INFRA; hoje vazia; gravar lá só com OK) |
+| App para as máquinas | GitHub Pages deste repositório (`https://enprol.github.io/Enprol_neoenergia/`); a ficha de celular em `/campo/` |
 
 ## 4. Regras trazidas do plano da INFRA
 - **Identificação:** obra (LT) → trecho/município → número da propriedade. Não existe SPS nem lote.
@@ -45,5 +45,5 @@ Cada aba entra quando for usada, na ordem do trabalho: **Campo** → Cadastro Do
 
 ## 5. Pendências de decisão
 1. Servidor: próprio (outra porta) ou o mesmo da INFRA servindo duas bases. Recomendado: próprio.
-2. Pasta da base no Z: (nome e lugar).
+2. ~~Pasta da base no Z:~~ definida: `Z:\#Banco_de_dados_Neoenergia`. Falta a estrutura interna (espelhar a da INFRA: `CADASTROS`, `CONFIG`, `BACKUP`, `LIXEIRA`…).
 3. Formato do código da propriedade (quando a NEOENERGIA definir).

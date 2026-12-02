@@ -11,7 +11,7 @@ Mesma empresa, mesmo jeito de trabalhar (campo → cadastro documental → técn
 - **Repositório público.** Nunca gravar aqui: Termo de Referência/Especificação Técnica, número ou valor do contrato,
   dados de propriedades, nomes, CPF, RG, telefones, fotos reais, KML de imóvel. Isso fica em `_privado/` (fora do git)
   ou na base do servidor. Exemplo e teste: só dados fictícios.
-- **Sem push, sem apagar nada e sem gravar na base do servidor (Z:) sem OK explícito do Fernando.** Mostrar os comandos de git antes.
+- **Sem push, sem apagar nada e sem gravar na base do servidor (`Z:\#Banco_de_dados_Neoenergia`) sem OK explícito do Fernando.** Mostrar os comandos de git antes.
 - **Nada de "Nº Laudo Origem"** neste sistema, em nenhuma tela, campo, rota ou relatório.
 - **Rastreabilidade em tudo:** todo arquivo que entra (foto, KML, shapefile, documento) guarda nome original, hash, data,
   quem, aparelho e de onde veio. Nome do arquivo guardado = hash; o nome original fica no registro.

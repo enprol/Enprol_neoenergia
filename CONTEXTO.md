@@ -22,7 +22,7 @@
 2. Com OK: push e GitHub Pages (`https://enprol.github.io/Enprol_neoenergia/campo/`) para abrir no celular e instalar.
 3. Teste em campo (Android e iPhone): GPS, fotos, offline, exportação pelo WhatsApp.
 4. Aba Campo no escritório: importar o .zip com `PACOTE_CAMPO.ler` (pronto e testado), ver fotos no mapa, pendências.
-5. Decidir servidor e pasta da base no Z: (`docs/ARQUITETURA.md` §5).
+5. Decidir o servidor (`docs/ARQUITETURA.md` §5). Base: `Z:\#Banco_de_dados_Neoenergia` (vazia; gravar só com OK).
 
 ## Confidencial
 TR e análise em `_privado/` (fora do git). Repositório público: nada de dados reais.

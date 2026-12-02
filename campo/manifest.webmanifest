@@ -1,0 +1,16 @@
+{
+  "name": "ENPROL · Ficha de Campo NEOENERGIA",
+  "short_name": "Campo NEO",
+  "description": "Ficha de campo de pré-cadastro (servidão de LT), funciona sem internet.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef2f6",
+  "theme_color": "#0a4d7c",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

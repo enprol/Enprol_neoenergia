@@ -1,113 +1,41 @@
-# Aba Campo — especificação (proposta para validar)
+# Aba Campo — ficha de celular
 
-Versão 0, 02/12/2026. **Lista de campos a validar com o Fernando** (e, no que couber, com o cliente: o modelo de
-formulário de levantamento físico precisa da aprovação dele).
+Versão 1, 02/12/2026. Base: **"Ficha de Campo Pré-Cadastro"** (PDF do Fernando, tópicos 1 a 9), pré-leilão.
+Perguntas e opções ficam em `campo/formulario.js` (só dados); o motor em `campo/index.html`.
 
-O Campo tem duas partes:
-1. **Ficha de Campo no celular** (`campo/`): offline, uma ficha por propriedade, feita na vistoria. **Primeira entrega.**
-2. **Aba Campo no escritório**: recebe a ficha, organiza fotos e itens, mostra no mapa, aponta o que falta. Depois.
+## 1. Como está organizada (3 partes + encerramento)
+| Parte | Conteúdo | Origem |
+|---|---|---|
+| 1 · Vistoria | Empreendimento (várias), município/UF, data da vistoria, coordenada (GPS) + tópicos 1–5, 8 e 9 do PDF, renumerados 1–7 | PDF |
+| 2 · Proprietário e imóvel | Pessoas (lista: papel, nome, RG + órgão, CPF validado, estado civil, cônjuge se casado/união estável, telefone, endereço completo) e Imóvel (denominação, matrícula, livro, folha, cartório, endereço completo, SIGEF, CAR) | pedido do Fernando |
+| 3 · Fotos | Câmera ou galeria; foto numerada, grupo (área vistoriada, acesso, uso do solo, benfeitorias, interferências, pontos críticos, restrição, referência de mercado), observação | tópico 7 do PDF |
+| Encerrar | Conferência do que falta, técnico, registro, assinatura no aparelho, data; "nova visita"; exportar; arquivar | tópico 9 do PDF |
 
-## 1. O que muda em relação à ficha de campo da INFRA
-| INFRA (`campo.html`) | NEOENERGIA |
-|---|---|
-| Fotos em `localStorage` (limite de ~5 MB por aparelho) | Fotos em **IndexedDB** (centenas de fotos por ficha) |
-| Benfeitorias em texto, por tópico | **Inventário item a item**, cada um com tipo, quantidade, unidade, estado e **coordenada UTM** |
-| Coordenada lida do carimbo da foto (OCR, no escritório) | **GPS do aparelho gravado no momento da foto** (e o da foto, se houver) |
-| Data da vistoria opcional | **Data e hora da visita obrigatórias**, automáticas; cada ida a campo é uma visita |
-| Sem autorização de passagem | **Autorização de passagem** (assinada, verbal justificada ou tentativas registradas) |
-| Assinatura do responsável | Assinatura do responsável **e "de acordo" do proprietário/posseiro** |
-| Envio: um JSON com tudo em base64 | Envio: **pacote .zip** (ficha.json + fotos com nome = hash + origem.json) |
+**Numeração:** o PDF pula do 5 para o 7 (não tem 6). No app: 1 Identificação, 2 Acesso, 3 Terra, 4 Benfeitorias,
+5 Interferências, 6 Complexidade, 7 Observações; fotos viraram a parte 3.
 
-## 2. Seções da ficha (ordem do trabalho em campo)
+**Escolha única × várias** (o PDF não diz; decidido assim, mudar em `formulario.js`):
+- única: tipo de ocupação, forma de acesso principal, condição do acesso, há restrições, acesso às torres, aptidão,
+  há benfeitorias, estado fitossanitário, complexidade;
+- várias: empreendimento, fonte da informação, revestimento, quais restrições, uso do solo, condição da área, corpos
+  hídricos, restrição ambiental, benfeitorias 4.1/4.2, as três interferências, fatores de complexidade.
+- "Não identificado"/"Não informado" desmarca as outras; "Outro" abre campo "Qual?".
 
-### 0 · Visita *(obrigatória, abre a ficha)*
-- data e hora de início (automática, editável só com justificativa), equipe (nomes), aparelho;
-- coordenada de chegada (GPS);
-- situação: realizada / proprietário ausente / acesso negado / reagendada (+ observação).
-- Cada nova ida à mesma propriedade **acrescenta** uma visita; nunca apaga a anterior.
+## 2. Garantias
+- Funciona sem sinal (PWA instalável); salva a cada toque no IndexedDB do aparelho (fotos não têm o limite de 5 MB da ficha da INFRA).
+- **Data da vistoria** obrigatória (vem com a data de hoje); cada "nova visita" fica registrada na lista de visitas.
+- **Histórico**: toda mudança de campo grava antes/depois/quando (texto: ao sair do campo).
+- **Origem de cada foto**: nome original, tamanho, data do arquivo, hash do original e da cópia, aparelho, GPS do
+  aparelho (foto recém-tirada) e GPS/data do EXIF (quando a foto traz). Foto repetida é recusada.
+- Nada é apagado: "Tirar" foto e "Arquivar" ficha guardam o registro.
+- Exportar: `NEO_Campo_<nome>_<data>.zip` = `ficha.json` + `origem.json` + `fotos/<hash>.jpg` (cópia ≤ 2000 px).
 
-### 1 · Identificação
-- empreendimento (LT), trecho, município/UF, **código da propriedade** (formato a definir pela NEOENERGIA);
-- denominação do imóvel, endereço/localidade;
-- proprietário e/ou posseiro **como informado em campo** (nome, apelido, telefone) e informante (nome, relação com o imóvel).
-  Documentos pessoais (CPF, RG, certidões) ficam no **Cadastro Documental**, não na ficha de campo.
+## 3. Para depois (fase de cadastro, pós-leilão)
+Inventário item a item com UTM (inclusive madeiras com DAP/altura), autorização de passagem, "de acordo" do
+proprietário, croqui. Entram como seções novas em `formulario.js` quando o pré-cadastro estiver rodando.
 
-### 2 · Autorização de passagem
-- assinada: foto do termo assinado **ou** assinatura no aparelho + nome de quem assinou;
-- verbal: quem autorizou + justificativa;
-- recusa: lista de tentativas (data, hora, com quem falou, resultado), assinada pelo técnico.
-
-### 3 · Caracterização do imóvel
-- capacidade de uso das terras (classe I a VIII) e aptidão;
-- relevo/declividade, solo, cobertura vegetal;
-- uso atual e **vocação da área da faixa** (mata nativa, pasto/pecuária, agricultura, chácara/sítio, outro);
-- acesso (bom/ruim, tipo de via) e **distância ao centro consumidor** (sede do município ou povoado);
-- energia elétrica e água (sim/não, fonte);
-- reserva legal, APP e mata nativa atingidas pela faixa (sim/não, estimativa de área);
-- outras restrições de uso; observações sobre o remanescente.
-
-### 4 · Inventário (na faixa e o que interage com ela) — lista de itens
-Cada item: **tipo**, descrição, quantidade + unidade, estado, idade aparente, **dentro da faixa / fora mas interfere**,
-**UTM** (botão GPS, ou marcar depois no mapa do escritório), fotos do item, observação.
-
-| Tipo | Campos próprios |
-|---|---|
-| Construção / instalação | material, área (m²), padrão, estado de conservação, uso |
-| Cultura permanente | espécie, nº de plantas ou área, idade, estado fitossanitário |
-| Cultura temporária | espécie, área (ha), fase, estado fitossanitário |
-| **Madeira / árvore** (faixa de segurança) | espécie, quantidade, DAP (cm), altura (m), **fora da faixa mas alcança os cabos** |
-| Cerca | tipo (arame, madeira, mista), nº de fios, extensão (m) |
-| Estrada / acesso / caminho | tipo, largura, extensão (m) |
-| Linha elétrica / telefônica | tipo, extensão (m) |
-| Poço / açude / fonte / jazida | tipo, dimensão/volume |
-| Equipamento comunitário | tipo (escola, igreja, posto…), distância |
-| Outro | descrição livre |
-
-### 5 · Fotos gerais
-Acesso, divisas, uso da faixa, vista geral. Cada foto guarda: **data/hora, UTM do aparelho**, rumo (se o aparelho
-informar), legenda, nome original, hash. O relatório usa uma cópia com carimbo (data, UTM, código da propriedade);
-o original fica intacto.
-
-### 6 · Croqui *(opcional no celular)*
-Desenho à mão livre sobre fundo em branco ou foto, com distância da LT às benfeitorias principais. O croqui oficial
-sai da Técnica; este é a anotação de campo.
-
-### 7 · De acordo e encerramento
-- "de acordo" do proprietário/posseiro com o inventário: assinatura no aparelho + nome, ou recusa com motivo;
-- responsável técnico (nome, registro), assinatura, hora de término;
-- conferência do que falta antes de fechar (sem bloquear: pendência fica marcada).
-
-## 3. Dados (formato)
-```jsonc
-{
-  "_app": "ENPROL-NEO-Campo", "_v": 1,
-  "id": "…", "criadaEm": "ISO", "aparelho": "…",
-  "propriedade": { "lt": "", "trecho": "", "municipio": "", "uf": "", "codigo": "", "denominacao": "" },
-  "visitas": [ { "inicio": "ISO", "fim": "ISO", "equipe": [""], "gps": {"lat":0,"lon":0,"prec":0}, "situacao": "realizada", "obs": "" } ],
-  "pessoas": [ { "papel": "proprietario|posseiro|informante", "nome": "", "apelido": "", "telefone": "" } ],
-  "autorizacao": { "tipo": "assinada|verbal|recusa", "...": "" },
-  "caracterizacao": { },
-  "itens": [ { "id": "", "tipo": "madeira", "descricao": "", "qtd": 0, "un": "", "estado": "", "naFaixa": true,
-               "utm": {"zona":"24S","E":0,"N":0,"origem":"gps|mapa"}, "fotos": ["<hash>"], "extra": {} } ],
-  "fotos": [ { "hash": "sha256", "grupo": "acesso|divisa|faixa|geral|item", "legenda": "", "em": "ISO",
-               "gps": {}, "original": {"nome": "", "tamanho": 0, "modificado": "ISO"} } ],
-  "deAcordo": { }, "encerramento": { },
-  "historico": [ { "em": "ISO", "quem": "", "campo": "", "antes": "", "depois": "" } ]
-}
-```
-Pacote de envio: `NEO_<codigo>_<data>.zip` = `ficha.json` + `fotos/<hash>.jpg` + `origem.json`.
-
-## 4. Requisitos do aplicativo
-- Funciona **sem sinal** do início ao fim; instala como app (PWA) no Android e no iPhone.
-- Salva a cada alteração; nada se perde se o aparelho desligar.
-- Várias fichas no mesmo aparelho; ficha enviada fica marcada (não some).
-- Foto comprimida para o relatório (lado ~2000 px) **mais** o original? → decidir (espaço no aparelho × prova).
-- Coordenadas em SIRGAS 2000 / UTM (zona automática), com precisão do GPS registrada.
-- Visual no padrão ENPROL, legível ao sol, botões grandes.
-
-## 5. Perguntas para validar
-1. A lista de seções e de tipos de item está completa? Falta ou sobra algo?
-2. Documentos pessoais ficam fora da ficha de campo (só no Cadastro Documental)?
-3. Guardar o original da foto além da cópia comprimida?
-4. Croqui no celular vale a pena ou só no escritório?
-5. Quem preenche: só o técnico de campo, ou a assistente social também usa a mesma ficha?
+## 4. Perguntas em aberto
+1. As escolhas única × várias acima estão certas?
+2. Guardar também o original da foto (mais espaço no aparelho) ou só a cópia de 2000 px?
+3. Como a ficha chega ao escritório: arquivo .zip pelo WhatsApp/e-mail por enquanto, ou já o servidor?
+4. A lista de empreendimentos é só do Lote 07? Outros lotes virão (dá para trocar a lista por lote)?

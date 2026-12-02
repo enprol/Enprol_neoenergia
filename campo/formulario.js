@@ -10,7 +10,8 @@
    Opções: outro:true      → acrescenta "Outro" com campo de texto
            nenhum:"..."    → opção que exclui as demais (ex.: "Não identificado")
            se:{q:"id", v:"valor"} → só aparece quando a pergunta id tem esse valor */
-window.VERSAO_FORM = 4;   // v4 (02/12): coordenada antes de UF/município, que o GPS preenche
+window.VERSAO_FORM = 5;   // v5 (02/12): fotos de documentos do proprietário e da propriedade
+// v4   // v4 (02/12): coordenada antes de UF/município, que o GPS preenche
 // v3   // v3 (02/12): Cadastro nº; UF antes do município (lista do IBGE)
 // v2   // v2 (02/12): empreendimento em texto livre; encerramento só com o técnico
 
@@ -136,9 +137,18 @@ window.FORM = [
   ]},
 
   /* ===================== PARTE 3 — FOTOGRAFIAS ===================== */
-  { parte:3, id:"fotos", t:"Relatório fotográfico", tipo:"fotos",
+  { parte:3, id:"fotos", t:"Relatório fotográfico", tipo:"fotos", classe:"campo", obrig:true, gps:true,
     grupos:["Área vistoriada","Acesso","Uso do solo","Benfeitorias","Interferências","Pontos críticos","Áreas de restrição","Referência de mercado"],
     nota:"Registrar fotografias georreferenciadas da área vistoriada, acessos, uso do solo, benfeitorias, interferências, pontos críticos, áreas de restrição e referências de mercado, quando houver." },
+
+  { parte:3, id:"docpessoa", t:"Documentos do proprietário / possuidor", tipo:"fotos", classe:"doc_pessoa", porPessoa:true, rotulo:"Doc",
+    grupos:["RG","CPF","CNH","Comprovante de endereço","Certidão de nascimento","Certidão de casamento","Certidão de óbito",
+      "Escritura / declaração de união estável","Procuração","Dados bancários","Outro documento pessoal"],
+    nota:"Foto de cada documento (uma página por foto). Escolha de quem é o documento e o tipo." },
+  { parte:3, id:"docimovel", t:"Documentos da propriedade", tipo:"fotos", classe:"doc_imovel", rotulo:"Doc",
+    grupos:["Matrícula / certidão de inteiro teor","Escritura","Contrato de compra e venda / cessão de posse","Título (INCRA)",
+      "ITR","CCIR","NIRF / CIB","CAR (recibo)","SIGEF / memorial descritivo","IPTU","Planta / croqui","Outro documento do imóvel"],
+    nota:"Foto de cada documento do imóvel (uma página por foto)." },
 
   /* ===================== ENCERRAMENTO ===================== */
   { parte:4, id:"fim", t:"Técnico responsável", q:[
@@ -152,6 +162,6 @@ window.UFS_OFFLINE = ["PB", "CE", "PE", "RN"];
 window.PARTES = [
   { n:1, t:"Vistoria", ic:"①" },
   { n:2, t:"Proprietário e imóvel", ic:"②" },
-  { n:3, t:"Fotos", ic:"③" },
+  { n:3, t:"Fotos e docs", ic:"③" },
   { n:4, t:"Encerrar", ic:"✓" }
 ];

@@ -2,7 +2,7 @@
 
 > Estado atual, curto (≤ 8 KB). Reescrito, nunca acumulado.
 
-02/12/2026: **ficha de campo de celular (formulário v4)** em `campo/` (pré-cadastro, a partir do PDF do Fernando). **Publicada** em https://enprol.github.io/Enprol_neoenergia/campo/ (GitHub Pages, push em `main` publica em ~1 min).
+02/12/2026: **ficha de campo de celular (formulário v5)** em `campo/` (pré-cadastro, a partir do PDF do Fernando). **Publicada** em https://enprol.github.io/Enprol_neoenergia/campo/ (GitHub Pages, push em `main` publica em ~1 min).
 
 ## Onde estamos
 - Decisão: página e repositório próprios, separados da INFRA (`docs/ARQUITETURA.md`).

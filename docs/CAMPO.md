@@ -1,6 +1,6 @@
 # Aba Campo — ficha de celular
 
-Versão 4, 02/12/2026. Base: **"Ficha de Campo Pré-Cadastro"** (PDF do Fernando, tópicos 1 a 9), pré-leilão.
+Versão 5, 02/12/2026. Base: **"Ficha de Campo Pré-Cadastro"** (PDF do Fernando, tópicos 1 a 9), pré-leilão.
 Perguntas e opções ficam em `campo/formulario.js` (só dados); o motor em `campo/index.html`.
 
 ## 1. Como está organizada (3 partes + encerramento)
@@ -8,7 +8,7 @@ Perguntas e opções ficam em `campo/formulario.js` (só dados); o motor em `cam
 |---|---|---|
 | 1 · Vistoria | Empreendimento (texto livre: os nomes exatos ainda não estão definidos), **Cadastro nº**, **coordenada (GPS) — ao capturar, preenche UF e município pela malha do IBGE**, UF e município (lista do IBGE da UF escolhida; vale também nos endereços), data da vistoria, coordenada (GPS) + tópicos 1–5, 8 e 9 do PDF, renumerados 1–7 | PDF |
 | 2 · Proprietário e imóvel | Pessoas (lista: papel, nome, RG + órgão, CPF validado, estado civil, cônjuge se casado/união estável, telefone, endereço completo) e Imóvel (denominação, matrícula, livro, folha, cartório, endereço completo, SIGEF, CAR) | pedido do Fernando |
-| 3 · Fotos | Só da galeria (02/12: sem o botão de câmera); foto numerada, grupo (área vistoriada, acesso, uso do solo, benfeitorias, interferências, pontos críticos, restrição, referência de mercado), observação | tópico 7 do PDF |
+| 3 · Fotos e docs | **Relatório fotográfico** (exige ≥ 1 foto e coordenada), **Documentos do proprietário/possuidor** (cada foto: de quem é + tipo: RG, CPF, CNH, comprovante de endereço, certidões, união estável, procuração, dados bancários…) e **Documentos da propriedade** (matrícula, escritura, contrato/cessão de posse, título INCRA, ITR, CCIR, NIRF/CIB, CAR, SIGEF, IPTU, planta…). Numeração própria (Foto 01… / Doc 01…); documentos não pedem coordenada. Só da galeria (02/12: sem o botão de câmera); foto numerada, grupo (área vistoriada, acesso, uso do solo, benfeitorias, interferências, pontos críticos, restrição, referência de mercado), observação | tópico 7 do PDF |
 | Encerrar | Conferência do que falta, técnico responsável (só o nome; a data é a da vistoria); "nova visita"; exportar; arquivar | tópico 9 do PDF (sem assinatura nem registro, 02/12) |
 
 **Numeração:** o PDF pula do 5 para o 7 (não tem 6). No app: 1 Identificação, 2 Acesso, 3 Terra, 4 Benfeitorias,

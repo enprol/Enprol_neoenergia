@@ -183,7 +183,8 @@ function respondida(q, p){ var v = get(p); if(q.tipo === "gps") return !!(v && v
 function pendencias(parte){
   var r = [];
   FORM.filter(function(s){ return s.parte === parte; }).forEach(function(s){
-    if(s.tipo === "fotos"){ if(!F.fotos.length) r.push({ s:s, t:"Nenhuma foto" }); else { var sg = F.fotos.filter(function(f){ return !f.gps && !f.exif; }).length; if(sg) r.push({ s:s, t:sg + " foto(s) sem coordenada" }); } return; }
+    if(s.tipo === "fotos"){ if(!s.obrig) return; var fs_ = F.fotos.filter(function(f){ return classeDe(f) === s.classe; });
+      if(!fs_.length) r.push({ s:s, t:"Nenhuma foto" }); else if(s.gps){ var sg = fs_.filter(function(f){ return !f.gps && !f.exif; }).length; if(sg) r.push({ s:s, t:sg + " foto(s) sem coordenada" }); } return; }
     (s.q || []).forEach(function(q){
       var base = [s.id];
       if(q.tipo === "lista"){ (get(base.concat(q.id)) || []).forEach(function(it, i){ q.campos.forEach(function(c){ if(c.obrig && visivel(c, base.concat(q.id, i)) && !respondida(c, base.concat(q.id, i, c.id))) r.push({ s:s, t:(it.nome || ("Pessoa " + (i+1))) + ": " + c.t, p:base.concat(q.id, i, c.id) }); }); }); return; }
@@ -457,49 +458,61 @@ function assinar(p){
 }
 
 /* ===================== fotos ===================== */
+function classeDe(ft){ return ft.classe || "campo"; }
+function secFotos(classe){ return FORM.filter(function(s){ return s.tipo === "fotos" && s.classe === classe; })[0]; }
+function nomesPessoas(){ return ((F.r.pessoas && F.r.pessoas.lista) || []).map(function(p, i){ return p.nome || ("Pessoa " + (i + 1)); }); }
 function fotosHTML(s){
-  var h = '<section class="card" id="sec-' + s.id + '"><h2>' + esc(s.t) + '<span class="cont">' + F.fotos.length + ' foto(s)</span></h2><div class="corpo">';
+  var minhas = F.fotos.filter(function(ft){ return classeDe(ft) === s.classe; }), rot = s.rotulo || "Foto";
+  var h = '<section class="card" id="sec-' + s.id + '"><h2>' + esc(s.t) + '<span class="cont">' + minhas.length + ' foto(s)</span></h2><div class="corpo">';
   h += '<p class="nota">' + esc(s.nota) + '</p>';
-  h += '<div class="addfotos" style="margin-top:12px"><label class="btn">🖼 Escolher fotos da galeria<input type="file" accept="image/*" multiple onchange="addFotos(this)"></label></div>';
+  h += '<div class="addfotos" style="margin-top:12px"><label class="btn' + (s.classe === "campo" ? "" : " sec") + '">🖼 Escolher da galeria<input type="file" accept="image/*" multiple onchange="addFotos(this,\'' + s.id + '\')"></label></div>';
   h += '<div class="fotos-grid">';
-  F.fotos.forEach(function(f, i){
-    var tem = f.gps || f.exif;
-    h += '<div class="foto"><div class="img"><img data-hash="' + f.hash + '" alt=""><span class="num">Foto ' + String(i + 1).padStart(2, "0") + '</span><span class="geo' + (tem ? "" : " sem") + '">' + (tem ? "📍 UTM" : "sem GPS") + '</span></div><div class="cx2">' +
-      '<select onchange="fotoCampo(' + i + ',\'grupo\',this.value)">' + s.grupos.map(function(g){ return '<option' + (f.grupo === g ? " selected" : "") + '>' + esc(g) + '</option>'; }).join("") + '</select>' +
-      '<textarea placeholder="Observação" onchange="fotoCampo(' + i + ',\'legenda\',this.value)">' + esc(f.legenda || "") + '</textarea>' +
-      '<div class="acoes"><span>' + new Date(f.em).toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) + '</span><button onclick="rmFoto(' + i + ')">Tirar</button></div></div></div>';
+  var pessoas = s.porPessoa ? nomesPessoas() : null;
+  minhas.forEach(function(ft, i){
+    var tem = ft.gps || ft.exif, hh = ft.hash;
+    h += '<div class="foto"><div class="img"><img data-hash="' + hh + '" alt=""><span class="num">' + rot + ' ' + String(i + 1).padStart(2, "0") + '</span>' +
+      (s.gps ? '<span class="geo' + (tem ? "" : " sem") + '">' + (tem ? "📍 UTM" : "sem GPS") + '</span>' : "") + '</div><div class="cx2">' +
+      (pessoas ? '<select onchange="fotoCampo(\'' + hh + '\',\'pessoa\',+this.value)">' + pessoas.map(function(n, k){ return '<option value="' + k + '"' + ((ft.pessoa || 0) === k ? " selected" : "") + '>' + esc(n) + '</option>'; }).join("") + '</select>' : "") +
+      '<select onchange="fotoCampo(\'' + hh + '\',\'grupo\',this.value)">' + s.grupos.map(function(g){ return '<option' + (ft.grupo === g ? " selected" : "") + '>' + esc(g) + '</option>'; }).join("") + '</select>' +
+      '<textarea placeholder="Observação" onchange="fotoCampo(\'' + hh + '\',\'legenda\',this.value)">' + esc(ft.legenda || "") + '</textarea>' +
+      '<div class="acoes"><span>' + new Date(ft.em).toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) + '</span><button onclick="rmFoto(\'' + hh + '\')">Tirar</button></div></div></div>';
   });
-  if(!F.fotos.length) h += '<div class="vazio" style="grid-column:1/-1">Nenhuma foto ainda.</div>';
+  if(!minhas.length) h += '<div class="vazio" style="grid-column:1/-1">Nenhuma foto ainda.</div>';
   return h + '</div></div></section>';
 }
-function fotoCampo(i, k, v){ var f = F.fotos[i], antes = f[k]; f[k] = v; F.historico.push({ em:new Date().toISOString(), campo:"fotos." + f.hash.slice(0, 12) + "." + k, antes:antes || null, depois:v }); salvar(); }
-function rmFoto(i){ var f = F.fotos[i]; if(!confirm("Tirar a Foto " + String(i + 1).padStart(2, "0") + " da ficha? (Ela continua guardada no aparelho.)")) return;
-  F.fotosRetiradas = F.fotosRetiradas || []; F.fotosRetiradas.push(Object.assign({ retiradaEm:new Date().toISOString() }, f)); F.fotos.splice(i, 1);
-  F.historico.push({ em:new Date().toISOString(), campo:"fotos", antes:f.hash, depois:"retirada" }); salvar(); render(); }
+function fotoPorHash(hh){ return F.fotos.filter(function(ft){ return ft.hash === hh; })[0]; }
+function fotoCampo(hh, k, v){ var ft = fotoPorHash(hh); if(!ft) return; var antes = ft[k]; ft[k] = v;
+  if(k === "pessoa") ft.pessoaNome = nomesPessoas()[v] || "";
+  F.historico.push({ em:new Date().toISOString(), campo:"fotos." + hh.slice(0, 12) + "." + k, antes:antes == null ? null : antes, depois:v }); salvar(); }
+function rmFoto(hh){ var ft = fotoPorHash(hh); if(!ft) return; var s = secFotos(classeDe(ft)), n = F.fotos.filter(function(x){ return classeDe(x) === classeDe(ft); }).indexOf(ft) + 1;
+  if(!confirm("Tirar " + ((s && s.rotulo) || "Foto") + " " + String(n).padStart(2, "0") + " da ficha? (Ela continua guardada no aparelho.)")) return;
+  F.fotosRetiradas = F.fotosRetiradas || []; F.fotosRetiradas.push(Object.assign({ retiradaEm:new Date().toISOString() }, ft)); F.fotos.splice(F.fotos.indexOf(ft), 1);
+  F.historico.push({ em:new Date().toISOString(), campo:"fotos", antes:hh, depois:"retirada" }); salvar(); render(); }
 function carregarMiniaturas(){ document.querySelectorAll("img[data-hash]").forEach(function(img){ var h = img.getAttribute("data-hash");
   if(URLS[h]){ img.src = URLS[h]; return; } dbFoto(h).then(function(o){ if(o){ URLS[h] = URL.createObjectURL(o.blob); img.src = URLS[h]; } }); }); }
 async function sha256(buf){ var d = await crypto.subtle.digest("SHA-256", buf); return Array.from(new Uint8Array(d)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join(""); }
-async function addFotos(inp){
+async function addFotos(inp, sid){
   var arqs = Array.from(inp.files || []); inp.value = ""; if(!arqs.length) return;
   toast("Processando " + arqs.length + " foto(s)…");
-  var g = await lerGPS(120000), grupoPadrao = (FORM.filter(function(s){ return s.tipo === "fotos"; })[0].grupos)[0];
+  var sec = FORM.filter(function(s){ return s.id === (sid || "fotos"); })[0], g = sec.gps ? await lerGPS(120000) : null, grupoPadrao = sec.grupos[0];
   for(var k = 0; k < arqs.length; k++){
     try{
       var file = arqs[k], bufOrig = await file.arrayBuffer(), hOrig = await sha256(bufOrig), ex = lerExif(bufOrig);
-      if(F.fotos.some(function(f){ return f.original && f.original.hash === hOrig; })){ toast("Foto repetida — já está na ficha"); continue; }
+      if(F.fotos.some(function(f){ return f.original && f.original.hash === hOrig; })){ var ja = F.fotos.filter(function(f){ return f.original && f.original.hash === hOrig; })[0], sj = secFotos(classeDe(ja)); toast("Foto repetida — já está em “" + (sj ? sj.t : "fotos") + "”"); continue; }
       var blob = await reduzir(file, 2000, 0.85), buf = await blob.arrayBuffer(), h = await sha256(buf);
       await dbGravarFoto({ hash:h, blob:blob, ficha:F.id, em:new Date().toISOString() });
       var veioDaCamera = Date.now() - file.lastModified < 5 * 60 * 1000;
-      F.fotos.push({ hash:h, grupo:grupoPadrao, legenda:"", em:(ex && ex.data) || new Date(file.lastModified || Date.now()).toISOString(),
+      F.fotos.push({ hash:h, classe:sec.classe, grupo:grupoPadrao, legenda:"", em:(ex && ex.data) || new Date(file.lastModified || Date.now()).toISOString(),
         gps:(veioDaCamera && g) ? g : null, exif:ex && ex.lat ? { lat:ex.lat, lon:ex.lon, utm:utm(ex.lat, ex.lon), data:ex.data || null } : null,
         entradaEm:new Date().toISOString(), aparelho:aparelho(),
         original:{ nome:file.name, tamanho:file.size, tipo:file.type, modificado:new Date(file.lastModified || 0).toISOString(), hash:hOrig },
         derivado:{ larguraMax:2000, qualidade:0.85, tamanho:blob.size } });
+      if(sec.porPessoa){ F.fotos[F.fotos.length - 1].pessoa = 0; F.fotos[F.fotos.length - 1].pessoaNome = nomesPessoas()[0] || ""; }
       F.historico.push({ em:new Date().toISOString(), campo:"fotos", antes:null, depois:h });
     }catch(e){ toast("Erro numa foto: " + e.message); }
   }
   salvar(); render();
-  var sem = F.fotos.filter(function(f){ return !f.gps && !f.exif; }).length; if(sem) toast(sem + " foto(s) sem coordenada: tire pelo botão “Tirar foto” com a localização ligada");
+  if(sec.gps){ var sem = F.fotos.filter(function(f){ return classeDe(f) === "campo" && !f.gps && !f.exif; }).length; if(sem) toast(sem + " foto(s) sem coordenada: na câmera do celular, ligue “salvar localização”"); }
 }
 function reduzir(file, lado, q){ return new Promise(function(ok, er){ var img = new Image(), u = URL.createObjectURL(file);
   img.onload = function(){ var s = Math.min(1, lado / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);

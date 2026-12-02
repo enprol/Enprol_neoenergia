@@ -10,7 +10,7 @@
    Opções: outro:true      → acrescenta "Outro" com campo de texto
            nenhum:"..."    → opção que exclui as demais (ex.: "Não identificado")
            se:{q:"id", v:"valor"} → só aparece quando a pergunta id tem esse valor */
-window.VERSAO_FORM = 1;
+window.VERSAO_FORM = 2;   // v2 (02/12): empreendimento em texto livre; encerramento só com o técnico
 
 var UFS = ["AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"];
 var ENDERECO = [
@@ -26,9 +26,7 @@ var ENDERECO = [
 window.FORM = [
   /* ===================== PARTE 1 — VISTORIA ===================== */
   { parte:1, id:"cab", t:"Empreendimento e vistoria", q:[
-    { id:"empreendimento", t:"Empreendimento", tipo:"varios", obrig:true, op:[
-      "SE 230/69 kV Cajazeiras II", "SE 500/230 kV Coremas II", "LT 230 kV Milagres – Coremas",
-      "Seccionamento da LT 500 kV Santa Luzia II – Milagres II", "LT 230 kV Coremas II – Coremas" ] },
+    { id:"empreendimento", t:"Empreendimento (descrição)", tipo:"texto", obrig:true, dica:"Ex.: LT 230 kV Milagres – Coremas. Os nomes exatos ainda não estão definidos." },
     { id:"municipio", t:"Município", tipo:"texto", obrig:true },
     { id:"uf", t:"UF", tipo:"select", op:UFS, curto:true, obrig:true },
     { id:"data", t:"Data da vistoria", tipo:"data", obrig:true },
@@ -141,9 +139,6 @@ window.FORM = [
   /* ===================== ENCERRAMENTO ===================== */
   { parte:4, id:"fim", t:"Técnico responsável", q:[
     { id:"tecnico", t:"Técnico responsável", tipo:"texto", obrig:true },
-    { id:"registro", t:"Registro profissional (CREA/CFT)", tipo:"texto", curto:true },
-    { id:"assinatura", t:"Assinatura", tipo:"assinatura", obrig:true },
-    { id:"data", t:"Data", tipo:"data", obrig:true }
   ]}
 ];
 

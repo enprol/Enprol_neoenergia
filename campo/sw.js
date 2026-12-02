@@ -1,7 +1,7 @@
 /* Ficha de Campo NEOENERGIA: guarda os arquivos do app para abrir SEM internet.
    Rede primeiro (pega versão nova quando há sinal), cache como reserva. Os dados da ficha ficam no IndexedDB, não aqui. */
-var CACHE = "neo-campo-v1";
-var ARQS = ["./", "index.html", "formulario.js", "manifest.webmanifest", "icone.svg", "logo-enprol.jpg"];
+var CACHE = "neo-campo-v2";
+var ARQS = ["./", "index.html", "formulario.js", "pacote.js", "manifest.webmanifest", "icone.svg", "logo-enprol.jpg"];
 self.addEventListener("install", function(e){ self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(function(c){ return Promise.all(ARQS.map(function(u){ return c.add(new Request(u, { cache:"reload" })).catch(function(){}); })); })); });
 self.addEventListener("activate", function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return k === CACHE ? null : caches.delete(k); })); }).then(function(){ return self.clients.claim(); })); });
 self.addEventListener("fetch", function(e){

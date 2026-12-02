@@ -114,6 +114,7 @@ nav.partes button.ok .pg{color:var(--ok)}
 .vazio{text-align:center;color:var(--tx2);padding:26px 10px}
 .rodape-app{font-size:12px;color:var(--tx2);text-align:center;margin:18px 0}
 .oculto{display:none!important}
+.dica{font-size:13px;color:var(--tx2);margin:-4px 0 8px}
 </style>
 </head>
 <body>
@@ -126,6 +127,7 @@ nav.partes button.ok .pg{color:var(--ok)}
 <div class="toast" id="toast"></div>
 <input type="file" id="inImportar" accept=".zip,.json" class="oculto">
 <script src="formulario.js"></script>
+<script src="pacote.js"></script>
 <script>
 "use strict";
 /* ===================== base local (IndexedDB) ===================== */
@@ -151,7 +153,7 @@ function aparelho(){ var k = "neo-aparelho"; var a = localStorage.getItem(k); if
 function novaFicha(){
   var agora = new Date();
   return { _app:"ENPROL-NEO-Campo", _v:1, versaoForm:window.VERSAO_FORM, id:uid(), criadaEm:agora.toISOString(), atualizadaEm:agora.toISOString(),
-    aparelho:aparelho(), visitas:[{ inicio:agora.toISOString() }], r:{ cab:{ data:hojeBR(agora) }, pessoas:{ lista:[{ papel:"Proprietário(a)" }] }, fim:{ data:hojeBR(agora) } },
+    aparelho:aparelho(), visitas:[{ inicio:agora.toISOString() }], r:{ cab:{ data:hojeBR(agora) }, pessoas:{ lista:[{ papel:"Proprietário(a)" }] } },
     fotos:[], historico:[], enviadaEm:null, arquivada:false };
 }
 function get(p){ var o = F.r; for(var i = 0; i < p.length; i++){ if(o == null) return undefined; o = o[p[i]]; } return o; }
@@ -198,7 +200,7 @@ function campo(q, base){
   var p = base.concat(q.id), v = get(p);
   if(!visivel(q, base)) return "";
   var cls = "q" + (q.curto ? " curto" : ""), tipoTxt = q.tipo === "varios" ? '<span class="tipo">(uma ou mais)</span>' : "";
-  var h = '<div class="' + cls + '" data-p="' + P(p) + '"><span class="rot">' + esc(q.t || "") + tipoTxt + '</span>';
+  var h = '<div class="' + cls + '" data-p="' + P(p) + '"><span class="rot">' + esc(q.t || "") + tipoTxt + '</span>' + (q.dica ? '<div class="dica">' + esc(q.dica) + '</div>' : "");
   if(q.tipo === "um" || q.tipo === "varios"){
     var ops = q.op.slice(); if(q.outro) ops.push("Outro"); if(q.nenhum) ops.push(q.nenhum);
     h += '<div class="chips">' + ops.map(function(o){
@@ -272,7 +274,8 @@ function renderLista(){
   document.getElementById("main").innerHTML = h;
 }
 function criarFicha(){ F = novaFicha(); FICHAS.push(F); dbGravar(F); PARTE = 1; render(); window.scrollTo(0,0); }
-function abrir(id){ F = FICHAS.filter(function(f){ return f.id === id; })[0]; PARTE = 1; render(); window.scrollTo(0,0); }
+function migrar(f){ var c = f.r && f.r.cab; if(c && Array.isArray(c.empreendimento)) c.empreendimento = c.empreendimento.join("; "); f.versaoForm = window.VERSAO_FORM; return f; }
+function abrir(id){ F = migrar(FICHAS.filter(function(f){ return f.id === id; })[0]); PARTE = 1; render(); window.scrollTo(0,0); }
 function irLista(){ if(F) dbGravar(F); F = null; Object.keys(URLS).forEach(function(k){ URL.revokeObjectURL(URLS[k]); }); URLS = {}; render(); window.scrollTo(0,0); }
 
 /* ===================== encerramento ===================== */
@@ -447,31 +450,18 @@ function lerExif(buf){
     return (r.data || r.lat) ? r : null; }
 }
 
-/* ===================== exportar (.zip sem compressão) ===================== */
-var CRC = (function(){ var t = []; for(var n = 0; n < 256; n++){ var c = n; for(var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-function crc32(u8){ var c = 0xFFFFFFFF; for(var i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-function zip(arqs){ // [{nome, dados:Uint8Array}]
-  var enc = new TextEncoder(), partes = [], central = [], off = 0, d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)), dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate());
-  arqs.forEach(function(a){ var nm = enc.encode(a.nome), c = crc32(a.dados), h = new DataView(new ArrayBuffer(30));
-    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, c, true); h.setUint32(18, a.dados.length, true); h.setUint32(22, a.dados.length, true); h.setUint16(26, nm.length, true);
-    partes.push(new Uint8Array(h.buffer), nm, a.dados);
-    var cd = new DataView(new ArrayBuffer(46)); cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(8, 0x0800, true); cd.setUint16(12, dt, true); cd.setUint16(14, dd, true); cd.setUint32(16, c, true); cd.setUint32(20, a.dados.length, true); cd.setUint32(24, a.dados.length, true); cd.setUint16(28, nm.length, true); cd.setUint32(42, off, true);
-    central.push(new Uint8Array(cd.buffer), nm); off += 30 + nm.length + a.dados.length; });
-  var tamC = central.reduce(function(s, x){ return s + x.length; }, 0), fim = new DataView(new ArrayBuffer(22));
-  fim.setUint32(0, 0x06054b50, true); fim.setUint16(8, arqs.length, true); fim.setUint16(10, arqs.length, true); fim.setUint32(12, tamC, true); fim.setUint32(16, off, true);
-  return new Blob(partes.concat(central, [new Uint8Array(fim.buffer)]), { type:"application/zip" });
-}
+/* ===================== exportar (pacote.js: mesmo formato que o escritório lê) ===================== */
 async function exportar(){
   toast("Montando o pacote…");
-  var enc = new TextEncoder(), arqs = [], origem = [];
+  var fotos = [], origem = [];
   for(var i = 0; i < F.fotos.length; i++){ var f = F.fotos[i], o = await dbFoto(f.hash); if(!o){ toast("Foto " + (i + 1) + " não encontrada no aparelho"); continue; }
-    arqs.push({ nome:"fotos/" + f.hash + ".jpg", dados:new Uint8Array(await o.blob.arrayBuffer()) });
+    fotos.push({ hash:f.hash, dados:new Uint8Array(await o.blob.arrayBuffer()) });
     origem.push({ arquivo:"fotos/" + f.hash + ".jpg", hash:f.hash, nomeOriginal:f.original.nome, tamanhoOriginal:f.original.tamanho, modificadoOriginal:f.original.modificado, hashOriginal:f.original.hash,
       entradaEm:f.entradaEm, aparelho:f.aparelho, fonte:"Ficha de Campo NEOENERGIA (celular)", derivadoDe:"original reduzido para " + f.derivado.larguraMax + " px, JPEG " + f.derivado.qualidade }); }
-  var agora = new Date(), pacote = Object.assign({}, F, { exportadaEm:agora.toISOString(), versaoApp:"campo-" + window.VERSAO_FORM });
-  arqs.unshift({ nome:"ficha.json", dados:enc.encode(JSON.stringify(pacote, null, 1)) }, { nome:"origem.json", dados:enc.encode(JSON.stringify(origem, null, 1)) });
-  var nome = "NEO_Campo_" + (tituloFicha(F).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w]+/g, "_").slice(0, 40)) + "_" + agora.toISOString().slice(0, 10) + ".zip";
-  var blob = zip(arqs), file = new File([blob], nome, { type:"application/zip" });
+  var agora = new Date(), ficha = Object.assign({}, F, { exportadaEm:agora.toISOString(), versaoApp:"campo-form" + window.VERSAO_FORM });
+  var u8 = await PACOTE_CAMPO.montar(ficha, fotos, origem), blob = new Blob([u8], { type:"application/zip" });
+  var nome = "NEO_Campo_" + (tituloFicha(F).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^w]+/g, "_").slice(0, 40)) + "_" + agora.toISOString().slice(0, 10) + ".zip";
+  var file = new File([blob], nome, { type:"application/zip" });
   F.enviadaEm = agora.toISOString(); salvar();
   if(navigator.canShare && navigator.canShare({ files:[file] })){ try{ await navigator.share({ files:[file], title:nome }); render(); return; }catch(e){ if(e.name === "AbortError"){ render(); return; } } }
   var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 10000);

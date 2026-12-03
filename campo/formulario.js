@@ -161,7 +161,7 @@ window.UFS_OFFLINE = ["PB", "CE", "PE", "RN"];
 
 window.PARTES = [
   { n:1, t:"Vistoria", ic:"①" },
-  { n:2, t:"Proprietário e imóvel", ic:"②" },
+  { n:2, t:"Proprietário", ic:"②" },
   { n:3, t:"Fotos e docs", ic:"③" },
   { n:4, t:"Encerrar", ic:"✓" }
 ];

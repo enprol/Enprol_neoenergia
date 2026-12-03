@@ -30,6 +30,9 @@ Perguntas e opções ficam em `campo/formulario.js` (só dados); o motor em `cam
 - "Tirar" foto e "Arquivar" ficha guardam o registro. **Excluir** (02/12, pedido do Fernando): na lista, arrastar a ficha
   para a esquerda mostra a lixeira; confirmando, a ficha e as fotos que só ela usa são apagadas do aparelho (sem volta;
   o aviso diz se ela ainda não foi exportada).
+- **Teclado (03/12):** enquanto um campo está em foco a barra das partes some; `interactive-widget=resizes-content` (Android);
+  tocar numa opção só redesenha a seção quando outra pergunta depende dela (UF, estado civil, "Outro"…); a máscara
+  (CPF, CEP, telefone, data) não joga mais o cursor para o fim.
 - Sem zoom de dois toques (`touch-action: manipulation`); campos com letra de 16 px (o iPhone dá zoom em letra menor).
 - Exportar: pacote `.zip` (ver §5).
 

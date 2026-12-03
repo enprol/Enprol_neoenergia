@@ -10,7 +10,8 @@
    Opções: outro:true      → acrescenta "Outro" com campo de texto
            nenhum:"..."    → opção que exclui as demais (ex.: "Não identificado")
            se:{q:"id", v:"valor"} → só aparece quando a pergunta id tem esse valor */
-window.VERSAO_FORM = 5;   // v5 (02/12): fotos de documentos do proprietário e da propriedade
+window.VERSAO_FORM = 6;   // v6 (03/12): fotos sem leitura de GPS (a coordenada já vem na foto)
+// v5   // v5 (02/12): fotos de documentos do proprietário e da propriedade
 // v4   // v4 (02/12): coordenada antes de UF/município, que o GPS preenche
 // v3   // v3 (02/12): Cadastro nº; UF antes do município (lista do IBGE)
 // v2   // v2 (02/12): empreendimento em texto livre; encerramento só com o técnico
@@ -137,9 +138,11 @@ window.FORM = [
   ]},
 
   /* ===================== PARTE 3 — FOTOGRAFIAS ===================== */
-  { parte:3, id:"fotos", t:"Relatório fotográfico", tipo:"fotos", classe:"campo", obrig:true, gps:true,
+  // v6 (03/12/2026, Fernando): as fotos já vêm com a coordenada gravada na imagem pelo aplicativo de câmera usado em campo;
+  // a ficha não lê o GPS ao anexar, não marca "sem GPS" e não conta pendência de coordenada (sem gps:true).
+  { parte:3, id:"fotos", t:"Relatório fotográfico", tipo:"fotos", classe:"campo", obrig:true,
     grupos:["Área vistoriada","Acesso","Uso do solo","Benfeitorias","Interferências","Pontos críticos","Áreas de restrição","Referência de mercado"],
-    nota:"Registrar fotografias georreferenciadas da área vistoriada, acessos, uso do solo, benfeitorias, interferências, pontos críticos, áreas de restrição e referências de mercado, quando houver." },
+    nota:"Fotografias da área vistoriada, acessos, uso do solo, benfeitorias, interferências, pontos críticos, áreas de restrição e referências de mercado, quando houver. A coordenada já vem na foto, pelo aplicativo de câmera." },
 
   { parte:3, id:"docpessoa", t:"Documentos do proprietário / possuidor", tipo:"fotos", classe:"doc_pessoa", porPessoa:true, rotulo:"Doc",
     grupos:["RG","CPF","CNH","Comprovante de endereço","Certidão de nascimento","Certidão de casamento","Certidão de óbito",

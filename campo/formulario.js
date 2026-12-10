@@ -10,12 +10,22 @@
    Opções: outro:true      → acrescenta "Outro" com campo de texto
            nenhum:"..."    → opção que exclui as demais (ex.: "Não identificado")
            se:{q:"id", v:"valor"} → só aparece quando a pergunta id tem esse valor */
-window.VERSAO_FORM = 6;   // v6 (03/12): fotos sem leitura de GPS (a coordenada já vem na foto)
+window.VERSAO_FORM = 7;   // v7 (10/12): empreendimento em lista fechada (um ou mais)
+// v6   // v6 (03/12): fotos sem leitura de GPS (a coordenada já vem na foto)
 // v5   // v5 (02/12): fotos de documentos do proprietário e da propriedade
 // v4   // v4 (02/12): coordenada antes de UF/município, que o GPS preenche
 // v3   // v3 (02/12): Cadastro nº; UF antes do município (lista do IBGE)
 // v2   // v2 (02/12): empreendimento em texto livre; encerramento só com o técnico
 
+// Empreendimentos (10/12/2026, Fernando: início das atividades de campo). Pode marcar mais de um.
+// Para incluir um novo: acrescentar no fim da lista (não renomear os que já existem: as fichas guardam o texto).
+window.EMPREENDIMENTOS = [
+  "SECC230kV_CajazeirasII_C1-C2_CS",
+  "SECC069kV_CajazeirasII_C1-C2_CS",
+  "Levant_LT 230kV_CoremasII-Coremas_C1-C2_CS",
+  "LT 500 kV Santa Luzia II - Milagres II C1"
+];
+var EMPREENDIMENTOS = window.EMPREENDIMENTOS;
 var UFS = ["AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"];
 var ENDERECO = [
   { id:"logradouro", t:"Logradouro (rua, sítio, estrada)", tipo:"texto" },
@@ -30,7 +40,8 @@ var ENDERECO = [
 window.FORM = [
   /* ===================== PARTE 1 — VISTORIA ===================== */
   { parte:1, id:"cab", t:"Empreendimento e vistoria", q:[
-    { id:"empreendimento", t:"Empreendimento (descrição)", tipo:"texto", obrig:true, dica:"Ex.: LT 230 kV Milagres – Coremas. Os nomes exatos ainda não estão definidos." },
+    { id:"empreendimento", t:"Empreendimento", tipo:"varios", obrig:true, op:EMPREENDIMENTOS,
+      dica:"Marque todos os empreendimentos que passam por esta área." },
     { id:"cadastro", t:"Cadastro nº", tipo:"texto", curto:true, obrig:true },
     { id:"ponto", t:"Coordenada geográfica do ponto vistoriado", tipo:"gps", obrig:true, preenche:{ uf:"uf", municipio:"municipio" },
       dica:"Ao capturar, UF e município são preenchidos pela malha do IBGE (confira)." },

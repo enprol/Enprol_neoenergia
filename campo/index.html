@@ -325,7 +325,16 @@ async function excluirFicha(id){
 }
 function criarFicha(){ F = novaFicha(); FICHAS.push(F); dbGravar(F); PARTE = 1; render(); window.scrollTo(0,0); }
 function nomeArq(f){ var c = f.r && f.r.cab && f.r.cab.cadastro, t = c ? "Cad" + c : tituloFicha(f); return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "ficha"; }
-function migrar(f){ var c = f.r && f.r.cab; if(c && Array.isArray(c.empreendimento)) c.empreendimento = c.empreendimento.join("; "); f.versaoForm = window.VERSAO_FORM; return f; }
+// v7 (10/12/2026): empreendimento virou lista fechada (várias escolhas). Texto livre das fichas antigas: o que bate com um
+// nome da lista vira marcação; o texto original fica em cab.empreendimento_texto_antigo e no histórico (nada se perde).
+function migrar(f){ var c = f.r && f.r.cab;
+  if(c && c.empreendimento != null && !Array.isArray(c.empreendimento)){
+    var txt = String(c.empreendimento), norm = function(x){ return String(x).toLowerCase().replace(/[^a-z0-9]/g, ""); };
+    var marc = (window.EMPREENDIMENTOS || []).filter(function(o){ return txt.split(/[;\n]/).some(function(t){ return norm(t) && norm(t) === norm(o); }); });
+    c.empreendimento = marc; if(txt.trim()) c.empreendimento_texto_antigo = txt;
+    (f.historico = f.historico || []).push({ em:new Date().toISOString(), campo:"cab.empreendimento", antes:txt, depois:marc, motivo:"formulário v7: empreendimento em lista" });
+  }
+  f.versaoForm = window.VERSAO_FORM; return f; }
 function abrir(id){ F = migrar(FICHAS.filter(function(f){ return f.id === id; })[0]); PARTE = 1; render(); window.scrollTo(0,0); }
 function irLista(){ if(F) dbGravar(F); F = null; Object.keys(URLS).forEach(function(k){ URL.revokeObjectURL(URLS[k]); }); URLS = {}; render(); window.scrollTo(0,0); }
 

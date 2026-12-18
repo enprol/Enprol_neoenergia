@@ -2,7 +2,7 @@
 
 > Estado atual, curto (≤ 8 KB). Reescrito, nunca acumulado.
 
-18/12/2026: **ficha v8** e **escritório v2**, só local (sem push). Em produção ainda está a v7 (commit ec6bd3a, publicado 10/12).
+18/12/2026: **ficha v8** e **escritório v2** publicados (commit 65d82c5, GitHub Pages conferido: v8, cache v10, PDF gerando).
 - Ficha v8: Empreendimento em lista; Matrícula saiu da Parte 1 (fica em Imóvel); "Mesmo de correspondência" no endereço do
   imóvel; CAR/SIGEF = Possui/Não possui + observação opcional; **exportação em dois passos** (montar e conferir o .zip → salvar no
   celular → anexar no WhatsApp como Documento). Causa do "arquivo não está mais no telefone": arquivo temporário do compartilhamento
@@ -35,7 +35,7 @@
 `.claude/launch.json` → `neo-site` serve a raiz na porta 3102: `http://127.0.0.1:3102/campo/` e `/escritorio/`.
 
 ## Próximos passos
-1. Fernando confere v8 / escritório v2; push com OK (publica as duas; a versão publicada hoje não gera PDF).
+1. Fernando confere v8 / escritório v2 no ar.
 2. Teste em campo (Android e iPhone): salvar o pacote, anexar no WhatsApp como Documento, importar no escritório.
 3. Recebimento no servidor: gravar na base Z: (nome = hash, origem, revisões) para todas as máquinas verem a mesma fila. Só com OK.
 4. Perguntas em aberto da ficha: `docs/CAMPO.md` §4.

@@ -56,7 +56,8 @@
         var lt = pdf.splitTextToSize(String(t).toUpperCase(), P.W - P.mDir - P.mEsq - K.recuoNumero);
         pdf.text(num + ".", P.mEsq, D.y); lt.forEach(function(x, i){ if(i){ D.y += 5.6; } pdf.text(x, P.mEsq + K.recuoNumero, D.y); });
         cor(pdf, "setDrawColor", K.reguaCor); pdf.setLineWidth(K.reguaLarg); pdf.line(P.mEsq, D.y + K.reguaDy, P.W - P.mDir, D.y + K.reguaDy); D.y += K.depois; },
-      sub:function(t){ D.cabe(6.2 + T.tabela.cabAlt + 2 * 8);   // nunca sozinho no pé: junto com 2 linhas pdf.setFont("helvetica", "bold"); pdf.setFontSize(10.5); pdf.setTextColor(20, 41, 74); pdf.text(String(t), P.mEsq, D.y + 1); D.y += 6.2; },
+      sub:function(t){ D.cabe(6.2 + T.tabela.cabAlt + 2 * 8);   // nunca sozinho no pé: junto com 2 linhas
+        pdf.setFont("helvetica", "bold"); pdf.setFontSize(10.5); pdf.setTextColor(20, 41, 74); pdf.text(String(t), P.mEsq, D.y + 1); D.y += 6.2; },
       par:function(t, o2){ o2 = o2 || {}; pdf.setFont("helvetica", o2.estilo || "normal"); pdf.setFontSize(o2.tam || T.corpo.tam); var c = o2.cor || [0, 0, 0]; pdf.setTextColor(c[0], c[1], c[2]);
         var lh = o2.lh || T.corpo.lh; pdf.splitTextToSize(String(t), 160).forEach(function(l){ D.cabe(lh); pdf.text(l, P.mEsq, D.y); D.y += lh; }); D.y += 1.5; },
       // tabela: cols [{ t, w }], linhas [[...]]; zebra, filete, cabeçalho repetido em página nova

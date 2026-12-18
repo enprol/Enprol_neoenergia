@@ -113,7 +113,7 @@ body.arrastando .solta,body.arrastando .detalhe{background-color:var(--azulc)}
 .selo .h{display:block;font:500 10.5px var(--mono);letter-spacing:0;text-transform:none;margin-top:2px}
 .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ctl select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--linha);border-radius:var(--raio);background:var(--folha)}
-.abas{display:flex;gap:2px;margin-top:14px;overflow-x:auto}
+.abas{display:flex;gap:2px;margin-top:14px;overflow-x:auto;overflow-y:hidden}
 .aba{border:1px solid transparent;border-bottom:0;background:transparent;padding:9px 14px 10px;font:600 13.5px var(--cond);letter-spacing:.02em;color:var(--tx2);border-radius:6px 6px 0 0;white-space:nowrap}
 .aba:hover{color:var(--tinta)}
 .aba.on{background:var(--folha);border-color:var(--linha);color:var(--tinta);margin-bottom:-1px;padding-bottom:11px}
@@ -179,12 +179,44 @@ h4.tit-grupo::after{content:"";flex:1;height:1px;background:var(--linha)}
 .caixa .lg{background:rgba(255,255,255,.05);border-radius:5px;padding:8px 10px;font-size:13.5px;white-space:pre-wrap}
 
 /* mapa */
-.mapa{height:calc(100vh - 290px);min-height:380px;border-radius:var(--raio);border:1px solid var(--linha);overflow:hidden}
-.mk{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c,#c0392b);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
-.mk span{transform:rotate(45deg);color:#fff;font:700 10px var(--mono)}
-.mk.foto{width:20px;height:20px;border-radius:3px;transform:none;background:#fff;border:2px solid var(--tinta)}
-.mk.foto span{transform:none;color:var(--tinta);font-size:9px}
-.leg-mapa{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--tx2);margin-bottom:10px;align-items:center}
+.mapa-duplo{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;height:max(440px,calc(100vh - 330px))}
+.mapa{height:100%;border-radius:var(--raio);border:1px solid var(--linha);overflow:hidden;isolation:isolate}
+.mapa-geral{isolation:isolate}
+.mapa-barra{display:flex;gap:12px;align-items:center;min-height:32px;margin-bottom:10px;font-size:13.5px}
+.mapa-barra .cam{margin-left:auto;font-size:12.5px;color:var(--tx2);display:flex;gap:8px;align-items:center}
+.mapa-lista{overflow:auto;background:var(--folha);border:1px solid var(--linha);border-radius:var(--raio)}
+.ml{display:flex;align-items:center;border-bottom:1px solid var(--linha2)}
+.ml.on{background:var(--azulc)} .ml.sem{background:var(--pendc)}
+.ml-f{flex:1;min-width:0;display:flex;gap:10px;align-items:center;border:0;background:none;text-align:left;padding:8px 4px 8px 10px}
+.ml-f:hover b{color:var(--azul)}
+.ml .mini{flex:none;width:56px;height:42px;border-radius:4px;background:#d9d3c6 center/cover}
+.ml-t{min-width:0;display:flex;flex-direction:column;font-size:12px;line-height:1.35}
+.ml-t>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ml-t b{font-size:13px} .ml-t .mono{font-size:11px;color:var(--tx2)}
+.ml em{font-style:normal;font-weight:600;color:var(--pend)}
+.ml-e{border:0;background:none;color:var(--azul);font-size:12px;font-weight:600;padding:12px 10px}
+.ml-e:hover{text-decoration:underline}
+.cor{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+.mk{box-sizing:border-box;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c,#c0392b);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+.mk span{transform:rotate(45deg);color:#fff;font:700 11px var(--mono)}
+.mk.dist{outline:2px dashed #ffd400;outline-offset:1px}
+.pop button{display:flex;flex-direction:column;width:100%;border:0;background:none;padding:0 0 8px;text-align:left;font:12.5px/1.4 var(--sans)}
+.pop img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;margin-bottom:6px} .pop .fonte{color:var(--tx2);font-size:11.5px}
+.leg-mapa{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2);margin-bottom:8px;align-items:center}
+.obs-mapa{font-size:12.5px;color:var(--tx2);margin:10px 0 0}
+
+/* ficha: resumo, índice, copiar */
+.resumo{margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));background:var(--folha);border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden}
+.resumo>div{box-shadow:1px 1px 0 var(--linha2);padding:12px 16px;min-width:0} .resumo dt{font-size:12.5px;color:var(--tx2)} .resumo dd{margin:2px 0 0;overflow-wrap:anywhere}
+.resumo .nada{color:var(--tx3)}
+.indice{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-bottom:16px;font-size:13px}
+.indice a{color:var(--azul);text-decoration:none;padding:3px 0} .indice a:hover{text-decoration:underline} .indice a .mono{color:var(--tx2);font-size:11.5px}
+.indice label{margin-left:auto;display:flex;gap:6px;align-items:center;cursor:pointer}
+.cheios .rs>.k:has(+.v.nada),.cheios .rs>.v.nada{display:none}
+.cp{border:0;background:none;color:var(--azul);font-size:12px;margin-left:8px;padding:0 4px;opacity:0}
+.rs>.v:hover .cp,.resumo>div:hover .cp,.cp:focus-visible{opacity:1}
+@media (hover:none){.cp{opacity:1}}
+.mesmo{display:block;color:var(--tx2);font-size:12px}
+.rel.dest{border:2px solid var(--tinta)}
 
 /* rastreabilidade */
 table.t{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -203,7 +235,7 @@ table.t tr.novo td{background:#f2f8ff}
 
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 18px;border-radius:6px;font-size:13.5px;z-index:3000;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:80vw}
 .carregando{position:fixed;inset:0;background:rgba(243,240,232,.7);z-index:2500;display:flex;align-items:center;justify-content:center;font:600 15px var(--cond);color:var(--tinta)}
-@media (max-width:900px){ .mesa{grid-template-columns:1fr} .fila{max-height:38vh} .caixa{grid-template-columns:1fr;grid-template-rows:1fr auto} .caixa .fechar{right:12px} .rs{grid-template-columns:1fr} .pends ul{columns:1} }
+@media (max-width:900px){ .mapa-duplo{grid-template-columns:1fr;height:auto} .mapa{height:60vh} .mapa-lista{max-height:320px} .cab-ficha{position:static} .cab-ficha .l1{flex-wrap:wrap} .mesa{grid-template-columns:1fr} .fila{max-height:38vh} .caixa{grid-template-columns:1fr;grid-template-rows:1fr auto} .caixa .fechar{right:12px} .rs{grid-template-columns:1fr} .pends ul{columns:1} }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 </style>
 </head>
@@ -216,6 +248,7 @@ table.t tr.novo td{background:#f2f8ff}
     <button class="bt claro" onclick="carregarExemplo()" title="Cria duas fichas FICTÍCIAS para ver a página funcionando">Exemplo fictício</button>
     <button class="bt" onclick="document.getElementById('inZip').click()">↑ Importar .zip</button>
     <input type="file" id="inZip" accept=".zip,application/zip" multiple class="oculto" onchange="importarArquivos(this.files);this.value=''">
+    <input type="file" id="inCam" accept=".js,.json" class="oculto" onchange="importarCamadas(this.files[0]);this.value=''">
   </div>
 </header>
 <div class="mesa">
@@ -235,9 +268,12 @@ table.t tr.novo td{background:#f2f8ff}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../campo/formulario.js"></script>
 <script src="../campo/pacote.js"></script>
+<script src="logos.js"></script>
+<script src="carimbo.js"></script>
 <script src="docpdf.js"></script>
 <script src="relatorios.js"></script>
 <script src="exemplo.js"></script>
+<script src="mapa.js"></script>
 <script src="escritorio.js"></script>
 </body>
 </html>

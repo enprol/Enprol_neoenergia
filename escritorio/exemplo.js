@@ -10,7 +10,8 @@
     x.fillStyle = "rgba(255,255,255,.92)"; x.font = "bold " + Math.round(h * .07) + "px sans-serif"; x.fillText(titulo, w * .05, h * .14);
     x.font = Math.round(h * .04) + "px sans-serif"; x.fillText(sub, w * .05, h * .21);
     x.save(); x.translate(w / 2, h / 2); x.rotate(-.35); x.font = "bold " + Math.round(h * .11) + "px sans-serif"; x.fillStyle = "rgba(255,255,255,.22)"; x.textAlign = "center"; x.fillText("EXEMPLO FICTÍCIO", 0, 0); x.restore();
-    x.font = "bold " + Math.round(h * .032) + "px monospace"; x.textAlign = "right"; x.fillStyle = "#ffd84a"; x.fillText(carimbo, w - 20, h - 24);
+    x.font = "bold " + Math.round(h * .034) + "px Arial, sans-serif"; x.textAlign = "right"; x.lineJoin = "round"; x.lineWidth = 6; x.strokeStyle = "#000"; x.fillStyle = "#fff";
+    carimbo.slice().reverse().forEach(function(t, i){ var y = h - 28 - i * h * .05; x.strokeText(t, w - 24, y); x.fillText(t, w - 24, y); });
     return new Promise(function(ok){ c.toBlob(function(b){ b.arrayBuffer().then(function(a){ ok(new Uint8Array(a)); }); }, "image/jpeg", .82); });
   }
   function doc(titulo, linhas){
@@ -32,7 +33,7 @@
     var n = b.pessoa ? 6 : 3;
     for(var i = 0; i < n; i++){
       var la = b.lat + (Math.random() - .5) * .006, lo = b.lon + (Math.random() - .5) * .006, quando = new Date(h0.getTime() + i * 420000);
-      var carimbo = quando.toLocaleString("pt-BR") + "  " + la.toFixed(5) + ", " + lo.toFixed(5);
+      var uu = utm(la, lo), carimbo = [quando.toLocaleString("pt-BR"), parseInt(uu.zona, 10) + "M " + Math.round(uu.E) + " " + Math.round(uu.N), b.mun + " " + b.uf];   // data, coordenada, município (como o aplicativo de câmera)
       var d = await foto(1600, 1200, GR[i % GR.length], b.mun + "/" + b.uf + " · cadastro " + b.cad, carimbo, b.tom), h = await PACOTE_CAMPO.sha256(d);
       fotos.push({ hash:h, classe:"campo", grupo:GR[i % GR.length], legenda:["Vista geral da área no eixo da futura LT","Estrada vicinal de acesso, trecho em terra","Pastagem nativa com afloramentos","Cerca de arame farpado e porteira","Rede de distribuição cruzando a faixa","Trecho com erosão na encosta"][i],
         em:quando.toISOString(), gps:null, exif:i % 2 === 0 ? { lat:la, lon:lo, utm:utm(la, lo), data:quando.toISOString() } : null, entradaEm:agora.toISOString(), aparelho:"AP-EXEMPLO",
@@ -60,7 +61,7 @@
       obs:{ texto:"Ficha de EXEMPLO — todos os dados são inventados." },
       pessoas:{ lista:b.pessoa ? [{ papel:"Proprietário(a)", nome:b.pessoa, cpf:"111.444.777-35", rg:"0.000.000", rg_orgao:"SSP/PB", estado_civil:"Casado(a)", conjuge_nome:"José Fictício da Silva", conjuge_cpf:rev ? "529.982.247-25" : "", telefone:"(83) 90000-0000",
         end:{ logradouro:"Rua Imaginária", numero:"100", bairro:"Centro", uf:b.uf, municipio:b.mun, cep:"58900-000" } }] : [{ papel:"Proprietário(a)" }] },
-      imovel:b.pessoa ? { denominacao:b.den, matricula:"0000", livro:"2", cartorio:"Cartório fictício", end:{ logradouro:"Zona rural", uf:b.uf, municipio:b.mun } } : {},
+      imovel:b.pessoa ? { denominacao:b.den, matricula:"0000", livro:"2", cartorio:"Cartório fictício", end:{ logradouro:"Zona rural", uf:b.uf, municipio:b.mun }, car_tem:"Possui", car_obs:"recibo fictício 0000", sigef_tem:"Não possui" } : {},
       fim:{ tecnico:"Técnico Fictício" } };
     if(rev) hist.push({ em:new Date().toISOString(), campo:"pessoas.lista.0.conjuge_cpf", antes:"", depois:"529.982.247-25" });
     var ficha = { _app:"ENPROL-NEO-Campo", _v:1, versaoForm:window.VERSAO_FORM, id:b.id, criadaEm:h0.toISOString(), atualizadaEm:agora.toISOString(), aparelho:"AP-EXEMPLO",

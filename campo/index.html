@@ -45,6 +45,13 @@ main{max-width:760px;margin:0 auto;padding:12px}
 .chip.on .cx{background:var(--azul2);border-color:var(--azul2)}
 .chip.on .cx::after{content:"✓"}
 .chip.um.on .cx::after{content:"";width:9px;height:9px;border-radius:50%;background:#fff}
+.chip.copia{width:100%;margin-bottom:8px}
+.escolhido{display:flex;align-items:center;gap:8px;border:1.5px solid var(--azul2);background:#eaf3fd;border-radius:11px;padding:4px 4px 4px 13px;margin-bottom:8px;font-weight:600;font-size:15px}
+.escolhido span{flex:1;min-width:0;overflow-wrap:anywhere}
+.escolhido button{flex:0 0 44px;height:44px;border:0;background:none;color:var(--tx2);font-size:17px;cursor:pointer}
+.pac{border:1.5px solid var(--linha);border-radius:10px;padding:10px 12px;margin:8px 0 12px;background:#f6f8fa}
+.pac b{display:block;overflow-wrap:anywhere}
+.pac span{font-size:13px;color:var(--tx2)}
 .chip.nenhum{flex-basis:100%;border-style:dashed}
 @media (min-width:600px){.chip{flex:1 1 calc(33% - 8px)}}
 input.tx,textarea.tx,select.tx{width:100%;border:1.5px solid var(--linha);border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:var(--tx)}
@@ -143,8 +150,8 @@ nav.partes button.ok .pg{color:var(--ok)}
 "use strict";
 /* ===================== base local (IndexedDB) ===================== */
 var DB = null, FICHAS = [], F = null, PARTE = 1, VER_ARQ = false, URLS = {};
-function abrirDB(){ return new Promise(function(ok, er){ var r = indexedDB.open("neo-campo", 1);
-  r.onupgradeneeded = function(){ var d = r.result; if(!d.objectStoreNames.contains("fichas")) d.createObjectStore("fichas", { keyPath:"id" }); if(!d.objectStoreNames.contains("fotos")) d.createObjectStore("fotos", { keyPath:"hash" }); };
+function abrirDB(){ return new Promise(function(ok, er){ var r = indexedDB.open("neo-campo", 2);
+  r.onupgradeneeded = function(){ var d = r.result; if(!d.objectStoreNames.contains("fichas")) d.createObjectStore("fichas", { keyPath:"id" }); if(!d.objectStoreNames.contains("fotos")) d.createObjectStore("fotos", { keyPath:"hash" }); if(!d.objectStoreNames.contains("pacotes")) d.createObjectStore("pacotes", { keyPath:"id" }); };   // pacotes: último .zip montado de cada ficha
   r.onsuccess = function(){ ok(r.result); }; r.onerror = function(){ er(r.error); }; }); }
 function tx(store, modo, fn){ return new Promise(function(ok, er){ var t = DB.transaction(store, modo), s = t.objectStore(store), res; var q = fn(s); if(q) q.onsuccess = function(){ res = q.result; }; t.oncomplete = function(){ ok(res); }; t.onerror = function(){ er(t.error); }; }); }
 var dbTodas = function(){ return tx("fichas", "readonly", function(s){ return s.getAll(); }); };
@@ -181,7 +188,7 @@ function resumo(v){ if(typeof v === "string" && v.indexOf("data:image") === 0) r
 function vazio(v){ return v == null || v === "" || (Array.isArray(v) && !v.length) || (typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length); }
 
 /* ===================== visibilidade e progresso ===================== */
-function visivel(q, base){ if(!q.se) return true; var v = get(base.concat(q.se.q)), alvos = [].concat(q.se.v); return Array.isArray(v) ? v.some(function(x){ return alvos.indexOf(x) >= 0; }) : alvos.indexOf(v) >= 0; }
+function visivel(q, base){ if(q.soSeTem) return !vazio(get(base.concat(q.id))); if(!q.se) return true; var v = get(base.concat(q.se.q)), alvos = [].concat(q.se.v); return Array.isArray(v) ? v.some(function(x){ return alvos.indexOf(x) >= 0; }) : alvos.indexOf(v) >= 0; }
 function respondida(q, p){ var v = get(p); if(q.tipo === "gps") return !!(v && v.lat); return !vazio(v); }
 function pendencias(parte){
   var r = [];
@@ -196,7 +203,7 @@ function pendencias(parte){
   });
   return r;
 }
-function contaSecao(s){ var tot = 0, ok = 0; (s.q || []).forEach(function(q){ if(q.tipo === "lista" || !visivel(q, [s.id])) return; if(q.tipo === "longo") return; tot++; if(respondida(q, [s.id, q.id])) ok++; }); return { tot:tot, ok:ok }; }
+function contaSecao(s){ var tot = 0, ok = 0; (s.q || []).forEach(function(q){ if(q.tipo === "lista" || !visivel(q, [s.id])) return; if(q.tipo === "longo" || q.opcional) return; tot++; if(respondida(q, [s.id, q.id])) ok++; }); return { tot:tot, ok:ok }; }
 function atualizarProgresso(){
   if(!F) return;
   PARTES.forEach(function(pt){ var b = document.querySelector('nav.partes [data-parte="' + pt.n + '"] .pg'); if(!b) return; var n = pendencias(pt.n).length; b.textContent = n ? n + (n === 1 ? " falta" : " faltam") : "ok"; b.parentNode.classList.toggle("ok", !n); });
@@ -222,6 +229,10 @@ function campo(q, base){
     }).join("") + '</div>';
     var temOutro = q.outro && (q.tipo === "um" ? v === "Outro" : (Array.isArray(v) && v.indexOf("Outro") >= 0));
     if(temOutro) h += '<input class="tx outro" placeholder="Qual?" data-acao="tx" data-p="' + P(base.concat(q.id + "_outro")) + '" value="' + esc(get(base.concat(q.id + "_outro")) || "") + '">';
+  } else if(q.tipo === "listavarios"){
+    var esc_ = Array.isArray(v) ? v : (v ? [String(v)] : []), resta = q.op.filter(function(o){ return esc_.indexOf(o) < 0; });
+    h += esc_.map(function(o){ return '<div class="escolhido"><span>' + esc(o) + '</span><button type="button" data-acao="tiraop" data-p="' + P(p) + '" data-v="' + esc(o) + '" aria-label="Tirar ' + esc(o) + '">✕</button></div>'; }).join("");
+    if(resta.length) h += '<select class="tx" data-acao="poeop" data-p="' + P(p) + '" aria-label="' + esc(q.t) + '"><option value="">' + (esc_.length ? "+ Acrescentar outro…" : "Escolha na lista…") + '</option>' + resta.map(function(o){ return '<option>' + esc(o) + '</option>'; }).join("") + '</select>';
   } else if(q.tipo === "texto" || q.tipo === "data"){
     h += '<input class="tx" ' + (q.mascara ? 'inputmode="numeric" data-mask="' + q.mascara + '" ' : "") + (q.tipo === "data" ? 'inputmode="numeric" data-mask="data" placeholder="dd/mm/aaaa" ' : "") + 'data-acao="tx" data-p="' + P(p) + '" value="' + esc(v || "") + '">';
   } else if(q.tipo === "longo"){
@@ -237,6 +248,7 @@ function campo(q, base){
   } else if(q.tipo === "assinatura"){
     h += '<div class="sig" data-acao="assinar" data-p="' + P(p) + '">' + (v ? '<img src="' + v + '" alt="assinatura">' : '<span style="color:var(--tx2)">Toque para assinar</span>') + '</div>';
   } else if(q.tipo === "grupo"){
+    if(q.copiaDe) h += copiaHTML();
     h += '<div class="grupo"><div class="linha2">' + q.campos.map(function(c){ return campo(c, p); }).join("") + '</div></div>';
   } else if(q.tipo === "lista"){
     var arr = v || [];
@@ -245,6 +257,27 @@ function campo(q, base){
     }).join("") + '<button type="button" class="btn sec larg" data-acao="additem" data-p="' + P(p) + '">' + esc(q.novo || "+ Adicionar") + '</button>';
   }
   return h + '</div>';
+}
+/* ---- endereço do imóvel = endereço de correspondência do proprietário ----
+   Marcado (imovel.end_mesmo_de = posição da pessoa), acompanha o que for digitado lá; mexer no endereço do imóvel desmarca. */
+function copiaHTML(){
+  var ls = get(["pessoas","lista"]) || [], de = get(["imovel","end_mesmo_de"]), on = typeof de === "number";
+  var h = '<button type="button" class="chip copia' + (on ? " on" : "") + '" data-acao="mesmoend" aria-pressed="' + on + '"><span class="cx"></span>Mesmo de correspondência</button>';
+  if(on && ls.length > 1) h += '<select class="tx" style="margin-bottom:8px" data-acao="mesmode" aria-label="De quem é o endereço">' + ls.map(function(x, i){ return '<option value="' + i + '"' + (i === de ? " selected" : "") + '>Endereço de ' + esc(x.nome || "Pessoa " + (i + 1)) + '</option>'; }).join("") + '</select>';
+  return h;
+}
+function copiarEndereco(){   // devolve true se mudou alguma coisa
+  var de = get(["imovel","end_mesmo_de"]); if(typeof de !== "number") return false;
+  var o = get(["pessoas","lista", de, "end"]) || {}, novo = {}; Object.keys(o).forEach(function(k){ if(!vazio(o[k])) novo[k] = o[k]; });
+  if(JSON.stringify(novo) === JSON.stringify(get(["imovel","end"]) || {})) return false;
+  set(["imovel","end"], novo); return true;
+}
+function marcarMesmoEnd(de){
+  set(["imovel","end_mesmo_de"], de);
+  if(typeof de === "number"){ var o = get(["pessoas","lista", de, "end"]) || {};
+    if(Object.keys(o).some(function(k){ return !vazio(o[k]); })){ copiarEndereco(); toast("Endereço copiado"); }
+    else toast("O endereço de correspondência está em branco: preencha e ele vem para cá"); }
+  redesenharSecao("imovel");
 }
 function gpsTexto(v){ var u = v.utm || utm(v.lat, v.lon); return '<b>' + v.lat.toFixed(6) + ', ' + v.lon.toFixed(6) + '</b><small>UTM ' + u.zona + ' · E ' + u.E.toFixed(0) + ' · N ' + u.N.toFixed(0) + ' · ±' + Math.round(v.prec || 0) + ' m · ' + new Date(v.em).toLocaleString("pt-BR") + '</small>'; }
 
@@ -262,7 +295,8 @@ function render(){
   var h = FORM.filter(function(s){ return s.parte === PARTE; }).map(secaoHTML).join("");
   var rv = (F.revisoes || []).filter(function(r){ return !r.exportadaEm; })[0];
   if(rv) h = '<div class="nota" style="margin:0 0 12px;border-left-color:var(--pend);background:var(--pendc)"><b>' + esc(rv.tipo) + ' — revisão ' + rv.n + '</b>' + (rv.motivo ? ': ' + esc(rv.motivo) : "") + '<br>O que você mudar fica registrado (antes e depois) e vai na próxima exportação.</div>' + h;
-  if(PARTE === 4) h = encerrarHTML() + h + enviarHTML();
+  if(PAC && PAC.id !== F.id) PAC = null;
+  if(PARTE === 4){ h = encerrarHTML() + h + enviarHTML(); if(!PAC) carregarPacote(); }
   m.innerHTML = h;
   document.getElementById("nav").innerHTML = PARTES.map(function(p){ return '<button type="button" data-parte="' + p.n + '" class="' + (p.n === PARTE ? "on" : "") + '" onclick="irParte(' + p.n + ')"><span class="ic">' + p.ic + '</span>' + esc(p.t) + '<span class="pg"></span></button>'; }).join("");
   atualizarProgresso();
@@ -319,22 +353,13 @@ async function excluirFicha(id){
   var outras = FICHAS.filter(function(x){ return x.id !== id; }), usadas = {};
   outras.forEach(function(x){ (x.fotos || []).concat(x.fotosRetiradas || []).forEach(function(ft){ usadas[ft.hash] = 1; }); });
   var minhas = (f.fotos || []).concat(f.fotosRetiradas || []).map(function(ft){ return ft.hash; }).filter(function(hh){ return !usadas[hh]; });
-  try{ await dbApagar("fichas", id); for(var i = 0; i < minhas.length; i++) await dbApagar("fotos", minhas[i]); }
+  try{ await dbApagar("fichas", id); await dbApagar("pacotes", id); for(var i = 0; i < minhas.length; i++) await dbApagar("fotos", minhas[i]); }
   catch(e){ toast("Não foi possível excluir: " + e.message); return; }
   FICHAS = outras; ABERTA = null; renderLista(); toast("Ficha excluída");
 }
 function criarFicha(){ F = novaFicha(); FICHAS.push(F); dbGravar(F); PARTE = 1; render(); window.scrollTo(0,0); }
 function nomeArq(f){ var c = f.r && f.r.cab && f.r.cab.cadastro, t = c ? "Cad" + c : tituloFicha(f); return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "ficha"; }
-// v7 (10/12/2026): empreendimento virou lista fechada (várias escolhas). Texto livre das fichas antigas: o que bate com um
-// nome da lista vira marcação; o texto original fica em cab.empreendimento_texto_antigo e no histórico (nada se perde).
-function migrar(f){ var c = f.r && f.r.cab;
-  if(c && c.empreendimento != null && !Array.isArray(c.empreendimento)){
-    var txt = String(c.empreendimento), norm = function(x){ return String(x).toLowerCase().replace(/[^a-z0-9]/g, ""); };
-    var marc = (window.EMPREENDIMENTOS || []).filter(function(o){ return txt.split(/[;\n]/).some(function(t){ return norm(t) && norm(t) === norm(o); }); });
-    c.empreendimento = marc; if(txt.trim()) c.empreendimento_texto_antigo = txt;
-    (f.historico = f.historico || []).push({ em:new Date().toISOString(), campo:"cab.empreendimento", antes:txt, depois:marc, motivo:"formulário v7: empreendimento em lista" });
-  }
-  f.versaoForm = window.VERSAO_FORM; return f; }
+function migrar(f){ f.historico = (f.historico || []).concat(window.MIGRAR_RESPOSTAS(f.r)); f.versaoForm = window.VERSAO_FORM; return f; }   // regras em formulario.js
 function abrir(id){ F = migrar(FICHAS.filter(function(f){ return f.id === id; })[0]); PARTE = 1; render(); window.scrollTo(0,0); }
 function irLista(){ if(F) dbGravar(F); F = null; Object.keys(URLS).forEach(function(k){ URL.revokeObjectURL(URLS[k]); }); URLS = {}; render(); window.scrollTo(0,0); }
 
@@ -350,12 +375,30 @@ function encerrarHTML(){
   h += '<button class="btn fraco larg" style="margin-top:10px" onclick="novaVisita()">Registrar nova visita a este imóvel</button>';
   return h + '</div></section>';
 }
+/* ---- exportar em dois passos: (1) montar e conferir o .zip, que fica guardado no aparelho; (2) salvar como arquivo do celular.
+   Motivo (16/12/2026): compartilhar direto entrega ao WhatsApp um arquivo temporário, que o navegador apaga em seguida; a mensagem
+   aparece na conversa, mas ao baixar o WhatsApp diz que o documento não está mais no telefone. ---- */
+var PAC = null;   // { id, nome, blob, file, em, fichaEm } do último pacote da ficha aberta; pronto na memória antes do toque
+var IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function podeCompartilhar(){ try{ return !!(PAC && navigator.canShare && navigator.canShare({ files:[PAC.file] })); }catch(e){ return false; } }
 function enviarHTML(){
-  return '<section class="card"><h2>Exportar</h2><div class="corpo"><p style="margin:8px 0;font-size:14px;color:var(--tx2)">Gera um pacote .zip com a ficha, as fotos e o registro de origem de cada foto, para enviar ao escritório.</p>' +
-    '<button class="btn larg" onclick="exportar()">📦 Exportar ficha (.zip)</button>' +
-    '<div style="display:flex;gap:10px;margin-top:10px"><button class="btn fraco" style="flex:1" onclick="arquivar()">' + (F.arquivada ? "Desarquivar" : "Arquivar ficha") + '</button></div>' +
+  var h = '<section class="card" id="sec-envio"><h2>Exportar</h2><div class="corpo">', velho = PAC && F.atualizadaEm > PAC.fichaEm;
+  if(!PAC || velho){
+    h += '<p style="margin:8px 0;font-size:14px;color:var(--tx2)">' + (velho ? "A ficha mudou depois do último pacote. Monte de novo para enviar a versão atual." : "Junta a ficha, as fotos e a origem de cada foto em um arquivo .zip para o escritório.") + '</p>' +
+      '<button class="btn larg" id="btMontar" onclick="montarPacote()">Montar pacote (.zip)</button>';
+  } else {
+    h += '<div class="pac"><b>' + esc(PAC.nome) + '</b><span>' + (PAC.blob.size / 1048576).toFixed(1) + ' MB · ' + F.fotos.length + ' foto(s) · conferido em ' + new Date(PAC.em).toLocaleString("pt-BR") + '</span></div>';
+    if(IOS && podeCompartilhar()) h += '<button class="btn larg" onclick="compartilhar()">1. Salvar no iPhone</button><p class="dica" style="margin:6px 0 0">No menu que abrir, escolha <b>Salvar em Arquivos</b>. Não escolha o WhatsApp aqui.</p>';
+    else h += '<button class="btn larg" onclick="salvarPacote()">1. Salvar no celular</button><p class="dica" style="margin:6px 0 0">O arquivo vai para a pasta <b>' + (IOS ? "Arquivos › Downloads" : "Downloads") + '</b>.</p>';
+    h += '<div class="nota"><b>2. Enviar pelo WhatsApp</b><br>Abra a conversa, toque em ' + (IOS ? "<b>+</b>" : "<b>📎</b>") + ' › <b>Documento</b> e escolha o arquivo salvo. Não apague o arquivo até o escritório confirmar que recebeu.</div>';
+    if(!IOS && podeCompartilhar()) h += '<button class="btn fraco larg" style="margin-top:10px" onclick="compartilhar()">Compartilhar por e-mail ou Drive</button>';
+  }
+  return h + '<div style="display:flex;gap:10px;margin-top:10px"><button class="btn fraco" style="flex:1" onclick="arquivar()">' + (F.arquivada ? "Desarquivar" : "Arquivar ficha") + '</button></div>' +
     (F.enviadaEm ? '<p class="nota">Última exportação: ' + new Date(F.enviadaEm).toLocaleString("pt-BR") + '</p>' : "") + '</div></section>';
 }
+function redesenharEnvio(){ var e = document.getElementById("sec-envio"); if(e && F) e.outerHTML = enviarHTML(); }
+function usarPacote(o){ PAC = o ? Object.assign({}, o, { file:new File([o.blob], o.nome, { type:"application/zip" }) }) : null; }
+async function carregarPacote(){ var id = F.id, o = null; try{ o = await tx("pacotes", "readonly", function(s){ return s.get(id); }); }catch(e){} if(F && F.id === id && o && (!PAC || PAC.id !== id)){ usarPacote(o); redesenharEnvio(); } }
 function irPara(n, sid){ irParte(n); setTimeout(function(){ var e = document.getElementById("sec-" + sid); if(e) e.scrollIntoView({ behavior:"smooth" }); }, 50); }
 function novaVisita(){ if(!confirm("Registrar uma nova visita a este imóvel? A data de hoje passa a ser a data da vistoria.")) return; F.visitas.push({ inicio:new Date().toISOString() }); set(["cab","data"], hojeBR()); toast("Nova visita registrada"); render(); }
 function arquivar(){ F.arquivada = !F.arquivada; salvar(); toast(F.arquivada ? "Ficha arquivada (não foi apagada)" : "Ficha de volta às ativas"); irLista(); }
@@ -373,8 +416,11 @@ document.addEventListener("click", function(ev){
     if(temDependentes(p)) redesenharSecao(p[0]); else marcarChips(p);
   } else if(a === "gps"){ capturarGPS(p, b); }
   else if(a === "assinar"){ assinar(p); }
+  else if(a === "tiraop"){ set(p, (get(p) || []).filter(function(o){ return o !== b.getAttribute("data-v"); })); redesenharSecao(p[0]); }
+  else if(a === "mesmoend"){ marcarMesmoEnd(typeof get(["imovel","end_mesmo_de"]) === "number" ? null : 0); }
   else if(a === "additem"){ var l = (get(p) || []).slice(); l.push({ papel:"Proprietário(a)" }); set(p, l); redesenharSecao(p[0]); }
-  else if(a === "rmitem"){ var i2 = +b.getAttribute("data-i"), l2 = (get(p) || []).slice(); if(!confirm("Remover " + (l2[i2].nome || "esta pessoa") + " da ficha?")) return; l2.splice(i2, 1); set(p, l2); redesenharSecao(p[0]); }
+  else if(a === "rmitem"){ var i2 = +b.getAttribute("data-i"), l2 = (get(p) || []).slice(); if(!confirm("Remover " + (l2[i2].nome || "esta pessoa") + " da ficha?")) return; l2.splice(i2, 1); set(p, l2); redesenharSecao(p[0]);
+    var de = get(["imovel","end_mesmo_de"]); if(p[0] === "pessoas" && typeof de === "number" && de >= i2){ set(["imovel","end_mesmo_de"], de === i2 ? null : de - 1); redesenharSecao("imovel"); } }
 });
 var _focoAntes = {}, _tDig = null;
 function ehDigitavel(e){ return e && (e.tagName === "TEXTAREA" || e.tagName === "SELECT" || (e.tagName === "INPUT" && !/^(checkbox|radio|file|button|submit)$/i.test(e.type))); }
@@ -391,11 +437,16 @@ document.addEventListener("input", function(ev){
     if(temDependentes(pp)) setTimeout(function(){ redesenharSecao(pp[0]); }, 0); }   // depois do "change" (que grava o histórico)
 });
 document.addEventListener("change", function(ev){
-  var e = ev.target; if(!e.dataset || e.dataset.acao !== "tx") return;
+  var e = ev.target; if(!e.dataset) return;
+  if(e.dataset.acao === "poeop"){ if(!e.value) return; var pl = JSON.parse(e.dataset.p), at = get(pl); set(pl, (Array.isArray(at) ? at : []).concat(e.value)); e.blur(); redesenharSecao(pl[0]); return; }
+  if(e.dataset.acao === "mesmode"){ marcarMesmoEnd(+e.value); return; }
+  if(e.dataset.acao !== "tx") return;
   var p = JSON.parse(e.dataset.p), antes = _focoAntes[e.dataset.p];
   if(antes !== e.value) F.historico.push({ em:new Date().toISOString(), campo:p.join("."), antes:antes == null ? null : antes, depois:e.value });
   if(e.dataset.mask === "cpf" && e.value && !cpfOk(e.value)) toast("CPF não confere — verifique os números");
   salvar();
+  if(p[0] === "pessoas" && p[3] === "end" && p[2] === get(["imovel","end_mesmo_de"])) setTimeout(function(){ if(copiarEndereco()) redesenharSecao("imovel"); }, 0);
+  if(p[0] === "imovel" && p[1] === "end" && typeof get(["imovel","end_mesmo_de"]) === "number"){ set(["imovel","end_mesmo_de"], null); toast("Endereço do imóvel agora é próprio"); setTimeout(function(){ redesenharSecao("imovel"); }, 0); }
   if(p.length > 3 && p[3] === "nome") { var c = e.closest(".item"); if(c) c.querySelector(".item-cab").firstChild.textContent = (p[2] + 1) + ". " + (e.value || "Nova pessoa"); }
 });
 // a pergunta muda o que aparece? (outra pergunta depende dela, ou tem "Outro" com campo de texto)
@@ -562,26 +613,40 @@ function lerExif(buf){
 }
 
 /* ===================== exportar (pacote.js: mesmo formato que o escritório lê) ===================== */
-async function exportar(){
-  toast("Montando o pacote…");
-  var fotos = [], origem = [];
-  for(var i = 0; i < F.fotos.length; i++){ var f = F.fotos[i], o = await dbFoto(f.hash); if(!o){ toast("Foto " + (i + 1) + " não encontrada no aparelho"); continue; }
+async function montarPacote(){
+  var bt = document.getElementById("btMontar"); if(bt){ bt.disabled = true; bt.textContent = "Montando e conferindo…"; }
+  try{ await _montarPacote(); }catch(e){ alert("Não foi possível montar o pacote: " + e.message); }
+  redesenharEnvio();
+}
+async function _montarPacote(){
+  var fotos = [], origem = [], faltam = [];
+  for(var i = 0; i < F.fotos.length; i++){ var f = F.fotos[i], o = await dbFoto(f.hash); if(!o){ faltam.push(i + 1); continue; }
     fotos.push({ hash:f.hash, dados:new Uint8Array(await o.blob.arrayBuffer()) });
     origem.push({ arquivo:"fotos/" + f.hash + ".jpg", hash:f.hash, nomeOriginal:f.original.nome, tamanhoOriginal:f.original.tamanho, modificadoOriginal:f.original.modificado, hashOriginal:f.original.hash,
       entradaEm:f.entradaEm, aparelho:f.aparelho, fonte:"Ficha de Campo NEOENERGIA (celular)", derivadoDe:"original reduzido para " + f.derivado.larguraMax + " px, JPEG " + f.derivado.qualidade }); }
+  if(faltam.length && !confirm(faltam.length + " foto(s) desta ficha não estão mais neste aparelho (nº " + faltam.join(", ") + "). Montar o pacote sem elas?")) return;
   var agora = new Date();
   if(F.enviadaEm && F.atualizadaEm > F.enviadaEm && !(F.revisoes || []).some(function(r){ return !r.exportadaEm; })){
     F.revisoes = F.revisoes || []; F.revisoes.push({ n:(F.revisao || 0) + 1, tipo:"Alteração após exportar", motivo:"", em:agora.toISOString(), aparelho:aparelho() }); }
   var aberta = (F.revisoes || []).filter(function(r){ return !r.exportadaEm; })[0];
-  if(aberta){ F.revisao = aberta.n; aberta.exportadaEm = agora.toISOString(); }
-  var ficha = Object.assign({}, F, { exportadaEm:agora.toISOString(), versaoApp:"campo-form" + window.VERSAO_FORM });
-  var u8 = await PACOTE_CAMPO.montar(ficha, fotos, origem), blob = new Blob([u8], { type:"application/zip" });
-  var nome = "NEO_Campo_" + nomeArq(F) + "_" + agora.toISOString().slice(0, 10) + (F.revisao ? "_rev" + F.revisao : "") + ".zip";
-  var file = new File([blob], nome, { type:"application/zip" });
-  F.enviadaEm = agora.toISOString(); salvar();
-  if(navigator.canShare && navigator.canShare({ files:[file] })){ try{ await navigator.share({ files:[file], title:nome }); render(); return; }catch(e){ if(e.name === "AbortError"){ render(); return; } } }
-  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 10000);
-  toast("Pacote salvo: " + nome + " (" + (blob.size / 1048576).toFixed(1) + " MB)"); render();
+  var fichaEm = F.atualizadaEm, ficha = JSON.parse(JSON.stringify(Object.assign({}, F, { exportadaEm:agora.toISOString(), versaoApp:"campo-form" + window.VERSAO_FORM })));
+  if(aberta){ ficha.revisao = aberta.n; ficha.revisoes.forEach(function(r){ if(!r.exportadaEm) r.exportadaEm = agora.toISOString(); }); }
+  var u8 = await PACOTE_CAMPO.montar(ficha, fotos, origem);
+  await PACOTE_CAMPO.ler(u8);   // a mesma conferência do escritório, antes de sair do celular
+  var pac = { id:F.id, nome:"NEO_Campo_" + nomeArq(F) + "_" + agora.toISOString().slice(0, 10) + (ficha.revisao ? "_rev" + ficha.revisao : "") + ".zip", blob:new Blob([u8], { type:"application/zip" }),
+    em:agora.toISOString(), fichaEm:fichaEm, revisao:ficha.revisao || 0 };
+  usarPacote(pac);
+  try{ await tx("pacotes", "readwrite", function(s){ return s.put(pac); }); }catch(e){ toast("Pacote pronto, mas sem espaço para guardá-lo no app: salve agora"); }
+}
+// o pacote saiu do app: só aqui a ficha passa a "exportada" (vale a hora em que o pacote foi montado)
+function marcarExportada(){ F.enviadaEm = PAC.em; var ab = (F.revisoes || []).filter(function(r){ return !r.exportadaEm; })[0]; if(ab && PAC.revisao === ab.n){ F.revisao = ab.n; ab.exportadaEm = PAC.em; }
+  dbGravar(F).catch(function(e){ toast("Erro ao salvar: " + e.message); }); redesenharEnvio(); }
+function salvarPacote(){
+  var a = document.createElement("a"), u = URL.createObjectURL(PAC.file); a.href = u; a.download = PAC.nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 300000);
+  marcarExportada(); toast("Arquivo salvo. Agora anexe no WhatsApp como Documento");
+}
+function compartilhar(){   // sem nada assíncrono antes do share: o navegador exige o toque do usuário
+  navigator.share({ files:[PAC.file] }).then(marcarExportada, function(e){ if(e.name === "AbortError") return; toast("Este celular não compartilha .zip direto: salvando o arquivo"); salvarPacote(); });
 }
 
 /* ===================== importar: corrigir ou complementar uma ficha já enviada ===================== */

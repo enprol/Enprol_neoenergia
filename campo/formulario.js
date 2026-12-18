@@ -4,13 +4,19 @@
 
    Tipos:  um      = escolha única (tocar de novo desmarca)
            varios  = várias escolhas
+           listavarios = campo de lista (select) que aceita mais de uma escolha; guarda array, como "varios"
            texto / longo / data / gps / assinatura / select
            grupo   = bloco de campos (ex.: endereço)
            lista   = itens repetíveis (ex.: pessoas)
    Opções: outro:true      → acrescenta "Outro" com campo de texto
            nenhum:"..."    → opção que exclui as demais (ex.: "Não identificado")
-           se:{q:"id", v:"valor"} → só aparece quando a pergunta id tem esse valor */
-window.VERSAO_FORM = 7;   // v7 (10/12): empreendimento em lista fechada (um ou mais)
+           se:{q:"id", v:"valor"} → só aparece quando a pergunta id tem esse valor
+           soSeTem:true    → campo aposentado: só aparece na ficha antiga que já trouxe o valor
+           opcional:true   → fica fora da contagem da seção
+           copiaDe:"pessoas" (grupo) → botão "Mesmo de correspondência": copia o endereço do proprietário */
+window.VERSAO_FORM = 8;   // v8 (16/12): empreendimento em campo de lista; sem matrícula na Parte 1; endereço do imóvel "mesmo de
+//        correspondência"; CAR e SIGEF só Possui / Não possui, com observação opcional
+// v7   // v7 (10/12): empreendimento em lista fechada (um ou mais)
 // v6   // v6 (03/12): fotos sem leitura de GPS (a coordenada já vem na foto)
 // v5   // v5 (02/12): fotos de documentos do proprietário e da propriedade
 // v4   // v4 (02/12): coordenada antes de UF/município, que o GPS preenche
@@ -40,8 +46,8 @@ var ENDERECO = [
 window.FORM = [
   /* ===================== PARTE 1 — VISTORIA ===================== */
   { parte:1, id:"cab", t:"Empreendimento e vistoria", q:[
-    { id:"empreendimento", t:"Empreendimento", tipo:"varios", obrig:true, op:EMPREENDIMENTOS,
-      dica:"Marque todos os empreendimentos que passam por esta área." },
+    { id:"empreendimento", t:"Empreendimento", tipo:"listavarios", obrig:true, op:EMPREENDIMENTOS,
+      dica:"Escolha na lista. Se a área tiver mais de um, escolha de novo para acrescentar." },
     { id:"cadastro", t:"Cadastro nº", tipo:"texto", curto:true, obrig:true },
     { id:"ponto", t:"Coordenada geográfica do ponto vistoriado", tipo:"gps", obrig:true, preenche:{ uf:"uf", municipio:"municipio" },
       dica:"Ao capturar, UF e município são preenchidos pela malha do IBGE (confira)." },
@@ -50,7 +56,6 @@ window.FORM = [
     { id:"data", t:"Data da vistoria", tipo:"data", obrig:true }
   ]},
   { parte:1, id:"ident", n:1, t:"Identificação preliminar da área / imóvel", q:[
-    { id:"matricula", t:"Matrícula", tipo:"texto" },
     { id:"localidade", t:"Nome da localidade", tipo:"texto" },
     { id:"endereco", t:"Endereço", tipo:"texto" },
     { id:"ocupante", t:"Nome do ocupante", tipo:"texto" },
@@ -140,12 +145,15 @@ window.FORM = [
   { parte:2, id:"imovel", t:"Imóvel", q:[
     { id:"denominacao", t:"Denominação do imóvel", tipo:"texto", obrig:true },
     { id:"matricula", t:"Matrícula", tipo:"texto", curto:true, obrig:true },
+    { id:"matricula_vistoria", t:"Matrícula anotada na vistoria (formulário antigo, diferente da acima)", tipo:"texto", soSeTem:true, opcional:true },
     { id:"livro", t:"Livro", tipo:"texto", curto:true },
     { id:"folha", t:"Folha", tipo:"texto", curto:true },
     { id:"cartorio", t:"Cartório de registro de imóveis", tipo:"texto" },
-    { id:"end", t:"Endereço completo do imóvel", tipo:"grupo", campos:ENDERECO },
-    { id:"sigef", t:"SIGEF (código da parcela)", tipo:"texto" },
-    { id:"car", t:"CAR (número do recibo)", tipo:"texto" }
+    { id:"end", t:"Endereço completo do imóvel", tipo:"grupo", campos:ENDERECO, copiaDe:"pessoas" },
+    { id:"car_tem", t:"CAR", tipo:"um", op:["Possui","Não possui"] },
+    { id:"car_obs", t:"CAR — observação (opcional)", tipo:"texto", opcional:true, dica:"Se quiser, o número do recibo." },
+    { id:"sigef_tem", t:"SIGEF", tipo:"um", op:["Possui","Não possui"] },
+    { id:"sigef_obs", t:"SIGEF — observação (opcional)", tipo:"texto", opcional:true, dica:"Se quiser, o código da parcela." }
   ]},
 
   /* ===================== PARTE 3 — FOTOGRAFIAS ===================== */
@@ -169,6 +177,34 @@ window.FORM = [
     { id:"tecnico", t:"Técnico responsável", tipo:"texto", obrig:true },
   ]}
 ];
+
+/* Ficha de formulário antigo → formato de hoje. Usado no celular (ao abrir ou importar) e no escritório (só para mostrar:
+   lá o pacote guardado não muda). Devolve a lista do que mudou, no formato do histórico: nada se perde. */
+window.MIGRAR_RESPOSTAS = function(r){
+  var mud = [], em = new Date().toISOString(); r = r || {};
+  function reg(campo, antes, depois, motivo){ mud.push({ em:em, campo:campo, antes:antes, depois:depois, motivo:motivo }); }
+  // v7: empreendimento virou lista fechada. O texto livre que bate com um nome da lista vira marcação; o original fica guardado.
+  var c = r.cab;
+  if(c && c.empreendimento != null && !Array.isArray(c.empreendimento)){
+    var txt = String(c.empreendimento), norm = function(x){ return String(x).toLowerCase().replace(/[^a-z0-9]/g, ""); };
+    var marc = (window.EMPREENDIMENTOS || []).filter(function(o){ return txt.split(/[;\n]/).some(function(t){ return norm(t) && norm(t) === norm(o); }); });
+    c.empreendimento = marc; if(txt.trim()) c.empreendimento_texto_antigo = txt;
+    reg("cab.empreendimento", txt, marc, "formulário v7: empreendimento em lista");
+  }
+  // v8: matrícula só no Imóvel
+  var id = r.ident;
+  if(id && id.matricula != null){
+    var m = String(id.matricula).trim(), im = r.imovel = r.imovel || {};
+    if(m){ var alvo = !im.matricula ? "matricula" : (String(im.matricula).trim() !== m ? "matricula_vistoria" : null);
+      if(alvo){ im[alvo] = m; } reg("ident.matricula", m, alvo ? "imovel." + alvo : "(igual a imovel.matricula)", "formulário v8: matrícula só no Imóvel"); }
+    delete id.matricula;
+  }
+  // v8: CAR e SIGEF = Possui / Não possui + observação (o código que estava escrito vai para a observação)
+  ["car","sigef"].forEach(function(k){ var i = r.imovel; if(!i || i[k] == null) return; var v = String(i[k]).trim();
+    if(v){ if(!i[k + "_tem"]) i[k + "_tem"] = "Possui"; i[k + "_obs"] = [i[k + "_obs"], v].filter(Boolean).join(" · "); reg("imovel." + k, v, "Possui · " + v, "formulário v8: possui ou não possui, com observação"); }
+    delete i[k]; });
+  return mud;
+};
 
 // UFs cujos limites de município ficam guardados no aparelho para funcionar sem internet (as outras: baixadas no 1º uso com sinal)
 window.UFS_OFFLINE = ["PB", "CE", "PE", "RN"];

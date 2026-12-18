@@ -72,7 +72,7 @@ Fluxo (02/12): o escritório devolve o próprio .zip ao técnico (ou o técnico 
 4. Se o aparelho já tinha a mesma ficha, a cópia dele vai para as arquivadas (id `<id>-antes-…`), não é apagada.
 5. Ficha exportada e alterada depois, sem importar, também vira revisão na próxima exportação ("Alteração após exportar").
 
-**No escritório (a fazer):** mesmo id = mesmo cadastro → a revisão entra como nova versão; a anterior fica guardada;
+**No escritório:** feito (revisões na Rastreabilidade). Antes: mesmo id = mesmo cadastro → a revisão entra como nova versão; a anterior fica guardada;
 mostrar o que mudou a partir do `historico` (entradas depois da última importação).
 
 ## 7. UF e município pelo GPS
@@ -92,3 +92,23 @@ mostrar o que mudou a partir do `historico` (entradas depois da última importa�
 ## 9. Lista de fichas
 Cada ficha mostra: Cadastro nº (e denominação, se houver), **proprietário/possuidor (ou ocupante da Parte 1)**, município,
 data, fotos, revisão, exportada, pendências.
+
+## 10. Ficha v8 (18/12/2026)
+- **Empreendimento**: lista (escolhe na lista; para mais de um, escolhe de novo; ✕ tira). Texto antigo vira escolha (§8).
+- **Parte 1 — Identificação preliminar**: sem Matrícula (fica só em Proprietário › Imóvel). Ficha antiga: a matrícula da Parte 1
+  vai para Imóvel › Matrícula; se lá já havia outra, fica em "Matrícula informada na vistoria". Histórico registra a mudança.
+- **Imóvel › Endereço completo**: botão **Mesmo de correspondência** copia o endereço do proprietário (com mais de uma pessoa,
+  escolhe de quem). Enquanto marcado, mudar o endereço da pessoa muda o do imóvel; mexer no endereço do imóvel desmarca.
+- **CAR e SIGEF**: só *Possui / Não possui* (não é pendência) e observação opcional para o código. Texto antigo vira
+  "Possui" + observação.
+
+## 11. Exportar e enviar pelo WhatsApp (v8)
+Problema relatado: o .zip enviado pelo WhatsApp abria "arquivo não está mais no telefone". Causa: o compartilhamento direto
+(Web Share) entrega um **arquivo temporário**; no iPhone ele é apagado quando a folha de compartilhar fecha, e o WhatsApp só
+envia o documento depois. No Android, o Chrome nem aceita `.zip` nesse caminho.
+Agora são dois passos, em **Encerrar › Exportar**:
+1. **Montar pacote (.zip)** — monta, confere pelo SHA-256 (lendo de volta com `PACOTE_CAMPO.ler`) e guarda no aparelho
+   (IndexedDB, loja `pacotes`). Avisa se faltar foto. Se a ficha mudar depois, o pacote fica "desatualizado" e é preciso montar de novo.
+2. **Salvar no celular** (Downloads/Arquivos; no iPhone, Compartilhar › *Salvar em Arquivos*) e, no WhatsApp, 📎 › **Documento** ›
+   escolher o arquivo salvo. Não apagar o arquivo até o escritório confirmar que recebeu.
+O arquivo já enviado antes da v8 precisa ser reenviado assim.

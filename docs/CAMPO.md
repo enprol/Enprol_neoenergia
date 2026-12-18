@@ -102,13 +102,27 @@ data, fotos, revisão, exportada, pendências.
 - **CAR e SIGEF**: só *Possui / Não possui* (não é pendência) e observação opcional para o código. Texto antigo vira
   "Possui" + observação.
 
-## 11. Exportar e enviar pelo WhatsApp (v8)
-Problema relatado: o .zip enviado pelo WhatsApp abria "arquivo não está mais no telefone". Causa: o compartilhamento direto
-(Web Share) entrega um **arquivo temporário**; no iPhone ele é apagado quando a folha de compartilhar fecha, e o WhatsApp só
-envia o documento depois. No Android, o Chrome nem aceita `.zip` nesse caminho.
-Agora são dois passos, em **Encerrar › Exportar**:
-1. **Montar pacote (.zip)** — monta, confere pelo SHA-256 (lendo de volta com `PACOTE_CAMPO.ler`) e guarda no aparelho
-   (IndexedDB, loja `pacotes`). Avisa se faltar foto. Se a ficha mudar depois, o pacote fica "desatualizado" e é preciso montar de novo.
-2. **Salvar no celular** (Downloads/Arquivos; no iPhone, Compartilhar › *Salvar em Arquivos*) e, no WhatsApp, 📎 › **Documento** ›
-   escolher o arquivo salvo. Não apagar o arquivo até o escritório confirmar que recebeu.
-O arquivo já enviado antes da v8 precisa ser reenviado assim.
+## 11. Enviar pelo WhatsApp (18/12/2026, como o campo da INFRA)
+A v8 (16/12) separava "montar" e "salvar no celular" e não funcionou no uso. A INFRA, que funciona, ensinou três coisas
+(`Pagina Infra/app-html/campo.html`, `enviar`/`arquivoCompartilhavel`):
+1. **O arquivo tem de estar pronto antes do toque.** O compartilhar (`navigator.share`) só é aceito no mesmo toque do usuário,
+   sem nada demorado antes. Aqui o pacote é montado e conferido (SHA-256, `PACOTE_CAMPO.ler`) **sozinho** quando a parte
+   Encerrar abre, e de novo a cada mudança da ficha; a linha embaixo do botão diz "Arquivo pronto e conferido".
+2. **Nada de `confirm()` no meio.** A janela do navegador "gasta" o toque e o Android bloqueia o compartilhar. Pendências e
+   avisos aparecem num diálogo próprio, e o botão "Enviar mesmo assim" dele é o novo toque.
+3. **O Android não compartilha .zip.** O Chrome só aceita alguns tipos; a INFRA manda o .json como .txt. Aqui o mesmo .zip
+   vai como `<nome>.zip.txt` (tipo texto) quando o celular recusa .zip; no iPhone vai como .zip. O escritório importa os dois
+   (o conteúdo é o mesmo e é conferido pelo SHA-256); a ficha também reimporta o .zip.txt.
+Na tela (parte Encerrar): cartão **Revisão e envio** (% preenchida, fotos, o que está em branco) e o botão verde **Enviar ficha**
+→ escolher o WhatsApp do escritório. Se o celular não tiver compartilhar, o arquivo é salvo e o aviso diz para mandar como
+Documento. **Salvar no celular** continua como opção. Cada saída fica em `envios` da ficha (quando, como, arquivo, tamanho,
+revisão; só cresce). A revisão "Alteração após exportar" só entra na ficha quando o arquivo sai do celular.
+
+## 12. Mapa de campo (`campo/mapa.html`, 18/12/2026)
+Mesmo desenho do mapa de campo da INFRA (`campo-mapa.html`), botão "Mapa do projeto" na tela inicial. No painel de cima:
+**torre mais próxima** (número e distância), **distância e lado do eixo** (sentido do traçado) e **dentro/fora da faixa de
+servidão** (meia largura medida no QGIS naquele ponto) ou dentro da subestação. Botões dos 4 empreendimentos, legenda que
+liga/desliga camadas, GPS seguindo, e os **pontos das fichas deste celular** (tocar abre a ficha).
+Dados: `campo/projeto/neo-projeto.json`, gerado por `py ferramentas/camadas-qgis.py "<.qgz>"` junto com o arquivo privado do
+escritório. É público: só o projeto da linha (eixo, faixa, torres com o número, subestação) — **sem imóveis e sem nomes**.
+Funciona sem internet depois de aberto uma vez (o painel funciona pelo GPS; o satélite precisa de sinal).

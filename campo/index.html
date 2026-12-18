@@ -132,17 +132,64 @@ nav.partes button.ok .pg{color:var(--ok)}
 .rodape-app{font-size:12px;color:var(--tx2);text-align:center;margin:18px 0}
 .oculto{display:none!important}
 .dica{font-size:13px;color:var(--tx2);margin:-4px 0 8px}
+/* ===== padrão do campo da INFRA (Pagina Infra/app-html/campo.html v3, commit faa8012): ícones de linha no lugar dos
+   emojis, bolinha de internet, barra de progresso no topo, aviso de instalar, "ir ao primeiro campo vazio", cartão
+   "Revisão e envio" e botão verde "Enviar ficha" ===== */
+body{background:#e7edf3;color:#243447}
+.ico{width:1.2em;height:1.2em;flex:none;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn,.add,.enviar-fim{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+header.topo{flex-wrap:wrap}
+header.topo .net{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:7px;vertical-align:1px;border:1.5px solid rgba(255,255,255,.7);background:#178a3a;font-size:0;overflow:hidden}
+header.topo .net.off{background:#c23b34}
+.prog{flex:1 1 100%;height:4px;background:rgba(255,255,255,.22);border-radius:3px;overflow:hidden;margin-top:2px}
+.prog i{display:block;height:100%;width:0;background:#5fd08a;transition:width .25s}
+.card>h2 .ic{display:inline-flex;color:var(--azul2)}
+.card>h2 .ic .ico{width:20px;height:20px}
+nav.partes button .ic .ico{width:23px;height:23px;vertical-align:0}
+.aviso{position:relative;background:#fff6e5;border:1px solid #f0d6a0;color:#7a5a12;border-radius:10px;padding:11px 42px 11px 13px;font-size:13px;line-height:1.45;margin-bottom:12px}
+.aviso b{color:#6a4d0a}
+.avx{position:absolute;top:4px;right:4px;width:34px;height:34px;border:0;background:transparent;color:inherit;font-size:22px;line-height:1}
+.alerta{background:#fdecec;border:1px solid #f0c0b8;color:#8a2c1f;border-radius:10px;padding:11px 13px;font-size:12.5px;margin-top:14px;text-align:left;line-height:1.45}
+.btn-mapa{display:flex;width:100%;margin:-4px 0 14px}
+.irvazio{display:block;width:100%;min-height:46px;margin:0 0 12px;border:1.5px dashed #d99a00;background:#fff8e6;color:#7a5200;border-radius:10px;font:700 13.5px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.piscar{animation:piscar 1.4s ease}
+@keyframes piscar{0%,100%{background:transparent}25%,70%{background:#fff0b8}}
+.fimcard{text-align:center;padding:16px 4px 4px}
+.fimcard .ok .ico{width:44px;height:44px;stroke-width:1.6}
+.fimcard .ok.pend{color:#b26a00}
+.fimcard .ok.feito{color:#1d8a4e}
+.fimcard h3{margin:10px 0 4px;font-size:17px;color:var(--azul)}
+.fimcard p{margin:0 0 6px;font-size:13.5px;color:var(--tx2)}
+.add{width:100%;min-height:46px;border:1px dashed #9aa7b5;background:transparent;color:#175a9f;border-radius:10px;padding:12px;font:700 13.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.enviar-fim{width:100%;min-height:54px;border:0;border-radius:11px;background:#178a3a;color:#fff;font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin-top:14px;cursor:pointer}
+.enviar-fim:active{background:#126e2e}
+.pac-st{font-size:12.5px;color:var(--tx2);margin-top:8px;text-align:center;overflow-wrap:anywhere}
+.pac-st.ok{color:var(--ok)}
+.pac-st.pend{color:var(--pend)}
+.acoes-fim{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.acoes-fim .btn{flex:1 1 140px}
+dialog{border:none;border-radius:14px;padding:0;max-width:92vw;width:420px;box-shadow:0 20px 60px rgba(0,0,0,.35);color:var(--tx)}
+dialog::backdrop{background:rgba(15,35,60,.55)}
+.dlg-h{padding:15px 18px;border-bottom:1px solid #e2e8f0;font-weight:700;color:var(--azul)}
+.dlg-b{padding:16px 18px;max-height:65vh;overflow:auto;font-size:14px;line-height:1.5}
+.dlg-b ul{margin:0 0 12px;padding-left:18px}
+.dlg-b a{color:var(--pend);font-weight:600}
+.dlg-f{padding:12px 18px;border-top:1px solid #e2e8f0;display:flex;gap:8px;justify-content:flex-end}
+.dlg-f .pri{display:inline-flex;align-items:center;gap:7px;background:#178a3a;border-color:#178a3a;color:#fff;font-weight:700}
+.dlg-f button{border-radius:9px;padding:10px 16px;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:1px solid #c3ccd6;background:#fff;color:var(--tx)}
 </style>
 </head>
 <body>
 <header class="topo">
-  <div class="marca"><img src="logo-enprol.jpg" alt="ENPROL"><div style="min-width:0"><div class="tt" id="tt">Ficha de Campo</div><div class="sub" id="sub">NEOENERGIA · pré-cadastro</div></div></div>
+  <div class="marca"><div style="min-width:0"><div class="tt"><span id="tt">Ficha de Campo</span><span class="net" id="net" role="status" title="online">online</span></div><div class="sub" id="sub">ENPROL · NEOENERGIA · pré-cadastro</div></div></div>
   <button class="btn-topo oculto" id="btVoltar" onclick="irLista()">Fichas</button>
+  <div class="prog oculto" id="prog"><i id="progbar"></i></div>
 </header>
 <main id="main"></main>
 <nav class="partes oculto" id="nav"></nav>
 <div class="toast" id="toast"></div>
-<input type="file" id="inImportar" accept=".zip,application/zip" class="oculto" onchange="importar(this)">
+<input type="file" id="inImportar" accept=".zip,.txt,application/zip,text/plain" class="oculto" onchange="importar(this)">
+<dialog id="dlg"><div class="dlg-h" id="dlgH"></div><div class="dlg-b" id="dlgB"></div><div class="dlg-f" id="dlgF"></div></dialog>
 <script src="municipios.js"></script>
 <script src="formulario.js"></script>
 <script src="pacote.js"></script>
@@ -161,12 +208,46 @@ var dbApagar = function(store, k){ return tx(store, "readwrite", function(s){ re
 var dbGravarFoto = function(o){ return tx("fotos", "readwrite", function(s){ return s.put(o); }); };
 
 var _tGrav = null;
-function salvar(){ if(!F) return; F.atualizadaEm = new Date().toISOString(); var alvo = F; clearTimeout(_tGrav); _tGrav = setTimeout(function(){ dbGravar(alvo).catch(function(e){ toast("Erro ao salvar: " + e.message); }); }, 300); atualizarProgresso(); }
+function salvar(){ if(!F) return; F.atualizadaEm = new Date().toISOString(); var alvo = F; clearTimeout(_tGrav); _tGrav = setTimeout(function(){ dbGravar(alvo).catch(function(e){ toast("Erro ao salvar: " + e.message); }); }, 300); atualizarProgresso();
+  if(PARTE === 4){ atualizarEnvio(); clearTimeout(_tPrep); _tPrep = setTimeout(prepararPacote, 1200); } }
+var _tPrep = null;
 function toast(t){ var e = document.getElementById("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(function(){ e.classList.remove("on"); }, 2600); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 function hojeBR(d){ d = d || new Date(); return String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0") + "/" + d.getFullYear(); }
 function aparelho(){ var k = "neo-aparelho"; var a = localStorage.getItem(k); if(!a){ a = "AP-" + uid().slice(-6).toUpperCase(); try{ localStorage.setItem(k, a); }catch(e){} } return a; }
+
+/* ícones de linha: os mesmos desenhos do campo da INFRA (svg() em app-html/campo.html) + alguns desta ficha */
+function svg(nome){
+  var I = {
+    usuario:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+    casa:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6"/>',
+    prancheta:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3.5"/>',
+    enviar:'<path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5z"/>',
+    camera:'<path d="M3.5 8h3.5l2-3h6l2 3h3.5v12h-17z"/><circle cx="12" cy="13.5" r="3.5"/>',
+    imagem:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 15.5-5-5-9.5 9.5"/>',
+    pino:'<path d="M12 21s-7-6.1-7-11.4a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.6" r="2.4"/>',
+    galpao:'<path d="M3 21V10l9-6 9 6v11"/><path d="M7 21v-7h10v7"/><path d="M7 17.5h10"/>',
+    folha:'<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19 13 11"/>',
+    mais:'<path d="M12 5v14M5 12h14"/>',
+    importar:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+    arquivo:'<rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V20h14V8.5"/><path d="M10 12.5h4"/>',
+    lista:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+    ok:'<circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8L16 9.5"/>',
+    pendente:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 16.2h.01"/>',
+    mapa:'<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+    estrada:'<path d="M8 3 4 21M16 3l4 18"/><path d="M12 5v2.5M12 11v2.5M12 17v2.5"/>',
+    alerta:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5"/><path d="M12 17.2h.01"/>',
+    nivel:'<path d="M5 20v-5M12 20V10M19 20V4"/>',
+    nota:'<path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 12h5"/>',
+    doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/>',
+    visita:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'
+  };
+  return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (I[nome] || "") + '</svg>';
+}
+var ICONE_SEC = { cab:"prancheta", ident:"pino", acesso:"estrada", terra:"folha", benf:"galpao", interf:"alerta", complex:"nivel", obs:"nota",
+  pessoas:"usuario", imovel:"casa", fotos:"camera", docpessoa:"doc", docimovel:"doc", fim:"usuario" };
+var ICONE_PARTE = { 1:"prancheta", 2:"usuario", 3:"camera", 4:"enviar" };
 
 /* ===================== ficha ===================== */
 function novaFicha(){
@@ -209,7 +290,17 @@ function atualizarProgresso(){
   PARTES.forEach(function(pt){ var b = document.querySelector('nav.partes [data-parte="' + pt.n + '"] .pg'); if(!b) return; var n = pendencias(pt.n).length; b.textContent = n ? n + (n === 1 ? " falta" : " faltam") : "ok"; b.parentNode.classList.toggle("ok", !n); });
   FORM.forEach(function(s){ var e = document.querySelector('[data-cont="' + s.id + '"]'); if(!e || s.tipo === "fotos") return; var c = contaSecao(s); e.textContent = c.ok + "/" + c.tot; e.classList.toggle("ok", c.tot && c.ok === c.tot); });
   document.querySelectorAll(".q[data-p]").forEach(function(el){ var p = JSON.parse(el.getAttribute("data-p")), q = qDe(p); if(q) el.classList.toggle("falta", !!q.obrig && !respondida(q, p)); });
+  var pb = document.getElementById("progbar"); if(pb) pb.style.width = pctFicha() + "%";
+  var iv = document.getElementById("irVazio"); if(iv){ var nv = pendencias(PARTE).length; iv.classList.toggle("oculto", !nv); iv.textContent = "↓ Ir ao primeiro campo vazio (" + nv + ")"; }
 }
+function pctFicha(){ var t = 0, o = 0;
+  FORM.forEach(function(s){ if(s.tipo === "fotos"){ if(s.obrig){ t++; if(F.fotos.some(function(f){ return classeDe(f) === s.classe; })) o++; } return; } var c = contaSecao(s); t += c.tot; o += c.ok; });
+  return t ? Math.round(o * 100 / t) : 0; }
+function totalPendencias(){ return [1,2,3,4].reduce(function(a, n){ return a + pendencias(n).length; }, 0); }
+function irVazio(){ var it = pendencias(PARTE)[0]; if(!it) return;
+  var el = it.p ? document.querySelector(".q[data-p='" + JSON.stringify(it.p) + "']") : null; el = el || document.getElementById("sec-" + it.s.id); if(!el) return;
+  el.scrollIntoView({ behavior:"smooth", block:"center" }); el.classList.remove("piscar"); void el.offsetWidth; el.classList.add("piscar");
+  var c = el.querySelector && el.querySelector("input,textarea,select"); if(c && c.tagName !== "SELECT") setTimeout(function(){ c.focus({ preventScroll:true }); }, 450); }
 function qDe(p){ var s = FORM.filter(function(x){ return x.id === p[0]; })[0]; if(!s) return null; var q = (s.q || []).filter(function(x){ return x.id === p[1]; })[0]; if(!q) return null;
   if(q.tipo === "lista" && p.length > 3) return q.campos.filter(function(c){ return c.id === p[3]; })[0] || null;
   if(q.tipo === "grupo" && p.length > 2) return q.campos.filter(function(c){ return c.id === p[2]; })[0] || null; return q; }
@@ -244,7 +335,7 @@ function campo(q, base){
   } else if(q.tipo === "select"){
     h += '<select class="tx" data-acao="tx" data-p="' + P(p) + '"><option value=""></option>' + q.op.map(function(o){ return '<option' + (v === o ? " selected" : "") + '>' + esc(o) + '</option>'; }).join("") + '</select>';
   } else if(q.tipo === "gps"){
-    h += '<div class="gps"><div class="val">' + (v && v.lat ? gpsTexto(v) : '<small>sem coordenada</small>') + '</div><button type="button" class="btn" data-acao="gps" data-p="' + P(p) + '">📍 Capturar</button></div>';
+    h += '<div class="gps"><div class="val">' + (v && v.lat ? gpsTexto(v) : '<small>sem coordenada</small>') + '</div><button type="button" class="btn" data-acao="gps" data-p="' + P(p) + '">' + svg("pino") + 'Capturar</button></div>';
   } else if(q.tipo === "assinatura"){
     h += '<div class="sig" data-acao="assinar" data-p="' + P(p) + '">' + (v ? '<img src="' + v + '" alt="assinatura">' : '<span style="color:var(--tx2)">Toque para assinar</span>') + '</div>';
   } else if(q.tipo === "grupo"){
@@ -284,21 +375,22 @@ function gpsTexto(v){ var u = v.utm || utm(v.lat, v.lon); return '<b>' + v.lat.t
 function secaoHTML(s){
   if(s.tipo === "fotos") return fotosHTML(s);
   var c = contaSecao(s);
-  return '<section class="card" id="sec-' + s.id + '"><h2>' + (s.n ? '<span class="n">' + s.n + '</span>' : "") + esc(s.t) + '<span class="cont" data-cont="' + s.id + '">' + c.ok + '/' + c.tot + '</span></h2><div class="corpo"><div class="linha2">' + s.q.map(function(q){ return campo(q, [s.id]); }).join("") + '</div>' + (s.nota ? '<p class="nota">' + esc(s.nota) + '</p>' : "") + '</div></section>';
+  return '<section class="card" id="sec-' + s.id + '"><h2><span class="ic">' + svg(ICONE_SEC[s.id] || "prancheta") + '</span>' + (s.n ? s.n + " · " : "") + esc(s.t) + '<span class="cont" data-cont="' + s.id + '">' + c.ok + '/' + c.tot + '</span></h2><div class="corpo"><div class="linha2">' + s.q.map(function(q){ return campo(q, [s.id]); }).join("") + '</div>' + (s.nota ? '<p class="nota">' + esc(s.nota) + '</p>' : "") + '</div></section>';
 }
 function render(){
   var m = document.getElementById("main");
   if(!F){ renderLista(); return; }
-  document.getElementById("nav").classList.remove("oculto"); document.getElementById("btVoltar").classList.remove("oculto");
+  document.getElementById("nav").classList.remove("oculto"); document.getElementById("btVoltar").classList.remove("oculto"); document.getElementById("prog").classList.remove("oculto");
   document.getElementById("tt").textContent = tituloFicha(F);
   document.getElementById("sub").textContent = (PARTES.filter(function(p){ return p.n === PARTE; })[0] || {}).t || "";
   var h = FORM.filter(function(s){ return s.parte === PARTE; }).map(secaoHTML).join("");
   var rv = (F.revisoes || []).filter(function(r){ return !r.exportadaEm; })[0];
   if(rv) h = '<div class="nota" style="margin:0 0 12px;border-left-color:var(--pend);background:var(--pendc)"><b>' + esc(rv.tipo) + ' — revisão ' + rv.n + '</b>' + (rv.motivo ? ': ' + esc(rv.motivo) : "") + '<br>O que você mudar fica registrado (antes e depois) e vai na próxima exportação.</div>' + h;
   if(PAC && PAC.id !== F.id) PAC = null;
-  if(PARTE === 4){ h = encerrarHTML() + h + enviarHTML(); if(!PAC) carregarPacote(); }
+  if(PARTE < 4) h = '<button type="button" class="irvazio oculto" id="irVazio" onclick="irVazio()"></button>' + h;
+  if(PARTE === 4){ h += revisaoHTML(); (PAC ? Promise.resolve() : carregarPacote()).then(prepararPacote); }
   m.innerHTML = h;
-  document.getElementById("nav").innerHTML = PARTES.map(function(p){ return '<button type="button" data-parte="' + p.n + '" class="' + (p.n === PARTE ? "on" : "") + '" onclick="irParte(' + p.n + ')"><span class="ic">' + p.ic + '</span>' + esc(p.t) + '<span class="pg"></span></button>'; }).join("");
+  document.getElementById("nav").innerHTML = PARTES.map(function(p){ return '<button type="button" data-parte="' + p.n + '" class="' + (p.n === PARTE ? "on" : "") + '" onclick="irParte(' + p.n + ')"><span class="ic">' + svg(ICONE_PARTE[p.n]) + '</span>' + esc(p.t) + '<span class="pg"></span></button>'; }).join("");
   atualizarProgresso();
   if(PARTE === 3) carregarMiniaturas();
 }
@@ -312,10 +404,13 @@ function tituloFicha(f){ var r = f.r || {}, im = r.imovel || {}, id = r.ident ||
 
 /* ===================== lista de fichas ===================== */
 function renderLista(){
-  document.getElementById("nav").classList.add("oculto"); document.getElementById("btVoltar").classList.add("oculto");
-  document.getElementById("tt").textContent = "Ficha de Campo"; document.getElementById("sub").textContent = "NEOENERGIA · pré-cadastro";
+  document.getElementById("nav").classList.add("oculto"); document.getElementById("btVoltar").classList.add("oculto"); document.getElementById("prog").classList.add("oculto");
+  document.getElementById("tt").textContent = "Ficha de Campo"; document.getElementById("sub").textContent = "ENPROL · NEOENERGIA · pré-cadastro";
   var ls = FICHAS.filter(function(f){ return !!f.arquivada === VER_ARQ; }).sort(function(a, b){ return b.atualizadaEm < a.atualizadaEm ? -1 : 1; });
-  var h = '<div style="display:flex;gap:10px;margin-bottom:14px"><button class="btn" style="flex:2" onclick="criarFicha()">+ Nova ficha</button><button class="btn sec" style="flex:1" onclick="document.getElementById(\'inImportar\').click()">📥 Importar</button></div>';
+  var inst = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches || navigator.standalone, h = "";
+  if(!inst && localStorage.getItem("neo-aviso-inst") !== "1") h += '<div class="aviso"><button type="button" class="avx" aria-label="Fechar aviso" onclick="this.parentNode.remove();try{localStorage.setItem(\'neo-aviso-inst\',\'1\')}catch(e){}">×</button><b>Funciona sem internet.</b> Toque em <b>Compartilhar → Adicionar à Tela de Início</b> (iPhone) ou no menu <b>⋮ → Instalar aplicativo</b> (Android). Depois disso a ficha abre e salva mesmo sem sinal nenhum.</div>';
+  h += '<div style="display:flex;gap:10px;margin-bottom:14px"><button class="btn" style="flex:2" onclick="criarFicha()">' + svg("mais") + 'Nova ficha</button><button class="btn sec" style="flex:1" onclick="document.getElementById(\'inImportar\').click()">' + svg("importar") + 'Importar</button></div>';
+  h += '<a class="btn sec btn-mapa" href="mapa.html">' + svg("mapa") + 'Mapa do projeto (linha, faixa e torres)</a>';
   h += '<section class="card"><h2>' + (VER_ARQ ? "Fichas arquivadas" : "Fichas neste aparelho") + '<span class="cont">' + ls.length + '</span></h2><div class="lista-fichas">';
   if(!ls.length) h += '<div class="vazio">' + (VER_ARQ ? "Nenhuma ficha arquivada." : "Nenhuma ficha ainda. Toque em “Nova ficha” para começar.") + '</div>';
   ls.forEach(function(f){
@@ -363,44 +458,91 @@ function migrar(f){ f.historico = (f.historico || []).concat(window.MIGRAR_RESPO
 function abrir(id){ F = migrar(FICHAS.filter(function(f){ return f.id === id; })[0]); PARTE = 1; render(); window.scrollTo(0,0); }
 function irLista(){ if(F) dbGravar(F); F = null; Object.keys(URLS).forEach(function(k){ URL.revokeObjectURL(URLS[k]); }); URLS = {}; render(); window.scrollTo(0,0); }
 
-/* ===================== encerramento ===================== */
-function encerrarHTML(){
-  var h = '<section class="card"><h2>Conferência</h2><div class="corpo">';
-  var todas = [1,2,3,4].map(function(n){ return { n:n, l:pendencias(n) }; });
-  var tot = todas.reduce(function(a, x){ return a + x.l.length; }, 0);
-  if(!tot) h += '<p style="color:var(--ok);font-weight:700;margin:8px 0">✓ Tudo preenchido.</p>';
-  else { h += '<p style="margin:8px 0">Faltam <b>' + tot + '</b> item(ns). Você pode exportar assim mesmo; o que falta fica marcado.</p><ul class="pend-lista">';
-    todas.forEach(function(x){ x.l.forEach(function(it){ h += '<li><a href="#" onclick="irPara(' + x.n + ',\'' + it.s.id + '\');return false">' + esc(it.t) + '</a></li>'; }); }); h += '</ul>'; }
-  h += '<p class="nota">Visitas registradas: ' + F.visitas.map(function(v){ return new Date(v.inicio).toLocaleString("pt-BR"); }).join(" · ") + '</p>';
-  h += '<button class="btn fraco larg" style="margin-top:10px" onclick="novaVisita()">Registrar nova visita a este imóvel</button>';
+/* ===================== encerramento: revisão e envio (como o campo da INFRA) =====================
+   O que a INFRA ensinou (campo.html, enviar/arquivoCompartilhavel): o arquivo tem de estar PRONTO antes do toque e o
+   navigator.share() sai no mesmo toque, sem nada assíncrono e sem confirm() no meio (o confirm do navegador gasta o toque
+   e o Android bloqueia o compartilhar). E o Chrome do Android não compartilha .zip: o mesmo arquivo vai com nome .zip.txt
+   (tipo texto, que ele aceita); o escritório lê os dois. Aqui o pacote é montado e conferido sozinho quando a parte
+   Encerrar abre (e de novo a cada mudança), e o botão verde só entrega. */
+function revisaoHTML(){
+  var tot = totalPendencias(), nf = F.fotos.filter(function(f){ return classeDe(f) === "campo"; }).length, prim = [];
+  [1,2,3,4].forEach(function(n){ pendencias(n).forEach(function(it){ prim.push(it.t); }); });
+  var h = '<section class="card" id="sec-envio"><h2><span class="ic">' + svg("enviar") + '</span>Revisão e envio</h2><div class="corpo"><div class="fimcard">'
+    + '<div class="ok ' + (tot ? 'pend">' + svg("pendente") : 'feito">' + svg("ok")) + '</div><h3>' + (tot ? "Quase lá" : "Ficha completa") + '</h3>'
+    + '<p>' + pctFicha() + '% preenchida · ' + nf + ' foto(s)</p>';
+  if(tot) h += '<p><b>Em branco:</b> ' + esc(prim.slice(0, 4).join(", ")) + (tot > 4 ? " e mais " + (tot - 4) : "") + '</p>'
+    + '<button type="button" class="add" style="margin-top:10px" onclick="verPendencias()">' + svg("lista") + 'Ver o que ficou em branco (' + tot + ')</button>';
+  h += '<p style="margin-top:14px;font-size:13px">Toque em <b>Enviar ficha</b> e escolha o WhatsApp do escritório.</p>';
+  var outras = FICHAS.filter(function(x){ return x.id !== F.id && !x.enviadaEm && !x.arquivada; }).length;
+  if(outras) h += '<div class="alerta"><b>Vai só esta ficha.</b> Você tem mais <b>' + outras + '</b> ficha(s) neste celular ainda não enviada(s): envie uma de cada vez, pela lista (botão “Fichas” no topo).</div>';
+  h += '</div><button type="button" class="enviar-fim" id="btEnviar" onclick="enviar()">' + svg("enviar") + 'Enviar ficha</button><div class="pac-st" id="pacSt"></div>'
+    + '<div class="acoes-fim"><button type="button" class="btn fraco" onclick="salvarNoCelular()">' + svg("importar") + 'Salvar no celular</button>'
+    + '<button type="button" class="btn fraco" onclick="arquivar()">' + svg("arquivo") + (F.arquivada ? "Desarquivar" : "Arquivar ficha") + '</button></div>'
+    + '<p class="nota">' + (F.enviadaEm ? '<b>Último envio:</b> ' + new Date(F.enviadaEm).toLocaleString("pt-BR") + '<br>' : "") + 'Visitas registradas: ' + F.visitas.map(function(v){ return new Date(v.inicio).toLocaleString("pt-BR"); }).join(" · ") + '</p>'
+    + '<button class="btn fraco larg" style="margin-top:10px" onclick="novaVisita()">' + svg("visita") + 'Registrar nova visita a este imóvel</button>';
   return h + '</div></section>';
 }
-/* ---- exportar em dois passos: (1) montar e conferir o .zip, que fica guardado no aparelho; (2) salvar como arquivo do celular.
-   Motivo (16/12/2026): compartilhar direto entrega ao WhatsApp um arquivo temporário, que o navegador apaga em seguida; a mensagem
-   aparece na conversa, mas ao baixar o WhatsApp diz que o documento não está mais no telefone. ---- */
-var PAC = null;   // { id, nome, blob, file, em, fichaEm } do último pacote da ficha aberta; pronto na memória antes do toque
-var IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-function podeCompartilhar(){ try{ return !!(PAC && navigator.canShare && navigator.canShare({ files:[PAC.file] })); }catch(e){ return false; } }
-function enviarHTML(){
-  var h = '<section class="card" id="sec-envio"><h2>Exportar</h2><div class="corpo">', velho = PAC && F.atualizadaEm > PAC.fichaEm;
-  if(!PAC || velho){
-    h += '<p style="margin:8px 0;font-size:14px;color:var(--tx2)">' + (velho ? "A ficha mudou depois do último pacote. Monte de novo para enviar a versão atual." : "Junta a ficha, as fotos e a origem de cada foto em um arquivo .zip para o escritório.") + '</p>' +
-      '<button class="btn larg" id="btMontar" onclick="montarPacote()">Montar pacote (.zip)</button>';
-  } else {
-    h += '<div class="pac"><b>' + esc(PAC.nome) + '</b><span>' + (PAC.blob.size / 1048576).toFixed(1) + ' MB · ' + F.fotos.length + ' foto(s) · conferido em ' + new Date(PAC.em).toLocaleString("pt-BR") + '</span></div>';
-    if(IOS && podeCompartilhar()) h += '<button class="btn larg" onclick="compartilhar()">1. Salvar no iPhone</button><p class="dica" style="margin:6px 0 0">No menu que abrir, escolha <b>Salvar em Arquivos</b>. Não escolha o WhatsApp aqui.</p>';
-    else h += '<button class="btn larg" onclick="salvarPacote()">1. Salvar no celular</button><p class="dica" style="margin:6px 0 0">O arquivo vai para a pasta <b>' + (IOS ? "Arquivos › Downloads" : "Downloads") + '</b>.</p>';
-    h += '<div class="nota"><b>2. Enviar pelo WhatsApp</b><br>Abra a conversa, toque em ' + (IOS ? "<b>+</b>" : "<b>📎</b>") + ' › <b>Documento</b> e escolha o arquivo salvo. Não apague o arquivo até o escritório confirmar que recebeu.</div>';
-    if(!IOS && podeCompartilhar()) h += '<button class="btn fraco larg" style="margin-top:10px" onclick="compartilhar()">Compartilhar por e-mail ou Drive</button>';
-  }
-  return h + '<div style="display:flex;gap:10px;margin-top:10px"><button class="btn fraco" style="flex:1" onclick="arquivar()">' + (F.arquivada ? "Desarquivar" : "Arquivar ficha") + '</button></div>' +
-    (F.enviadaEm ? '<p class="nota">Última exportação: ' + new Date(F.enviadaEm).toLocaleString("pt-BR") + '</p>' : "") + '</div></section>';
+function dialogo(titulo, corpo, rotulo, acao){
+  var d = document.getElementById("dlg"); document.getElementById("dlgH").textContent = titulo;
+  document.getElementById("dlgB").innerHTML = corpo;
+  document.getElementById("dlgF").innerHTML = '<button type="button" onclick="this.closest(\'dialog\').close()">' + (rotulo ? "Cancelar" : "Fechar") + '</button>'
+    + (rotulo ? '<button type="button" class="pri" id="dlgOk">' + svg("enviar") + esc(rotulo) + '</button>' : "");
+  if(rotulo) document.getElementById("dlgOk").onclick = function(){ d.close(); acao(); };   // novo toque: o compartilhar sai daqui
+  d.showModal();
 }
-function redesenharEnvio(){ var e = document.getElementById("sec-envio"); if(e && F) e.outerHTML = enviarHTML(); }
-function usarPacote(o){ PAC = o ? Object.assign({}, o, { file:new File([o.blob], o.nome, { type:"application/zip" }) }) : null; }
-async function carregarPacote(){ var id = F.id, o = null; try{ o = await tx("pacotes", "readonly", function(s){ return s.get(id); }); }catch(e){} if(F && F.id === id && o && (!PAC || PAC.id !== id)){ usarPacote(o); redesenharEnvio(); } }
+function listaPendencias(){ var h = "";
+  [1,2,3,4].forEach(function(n){ pendencias(n).forEach(function(it){ h += '<li><a href="#" onclick="document.getElementById(\'dlg\').close();irPara(' + n + ',\'' + it.s.id + '\');return false">' + esc(it.t) + '</a></li>'; }); });
+  return '<ul>' + h + '</ul>'; }
+function verPendencias(){ dialogo("O que ficou em branco", listaPendencias()); }
+function novaVisita(){ dialogo("Nova visita", '<p style="margin:0 0 4px">Registrar uma nova visita a este imóvel? A data de hoje passa a ser a data da vistoria.</p>', "Registrar visita", function(){
+  F.visitas.push({ inicio:new Date().toISOString() }); set(["cab","data"], hojeBR()); toast("Nova visita registrada"); render(); }); }
+var PAC = null, PREP = null;   // PAC: { id, nome, blob, em, fichaEm, revisao, novaRev, faltam } do último pacote da ficha aberta
+function pacoteEmDia(){ return !!(F && PAC && PAC.id === F.id && !(F.atualizadaEm > PAC.fichaEm)); }
+function usarPacote(o){ PAC = o || null; }
+async function carregarPacote(){ var id = F.id, o = null; try{ o = await tx("pacotes", "readonly", function(s){ return s.get(id); }); }catch(e){} if(F && F.id === id && o && (!PAC || PAC.id !== id)) usarPacote(o); atualizarEnvio(); }
+function prepararPacote(){
+  if(!F || pacoteEmDia()){ atualizarEnvio(); return Promise.resolve(); }
+  if(PREP) return PREP;
+  PREP = _montarPacote().catch(function(e){ toast("Não foi possível preparar o arquivo: " + e.message); }).then(function(){ PREP = null; atualizarEnvio(); if(F && !pacoteEmDia() && PARTE === 4) return prepararPacote(); });
+  atualizarEnvio(); return PREP;
+}
+function atualizarEnvio(){
+  var st = document.getElementById("pacSt"); if(!st || !F) return;
+  if(PREP || !pacoteEmDia()){ st.className = "pac-st"; st.textContent = "Preparando o arquivo para enviar…"; return; }
+  st.className = "pac-st " + (PAC.faltam && PAC.faltam.length ? "pend" : "ok");
+  st.textContent = "Arquivo pronto e conferido: " + PAC.nome + " · " + mbDe(PAC.blob) + (PAC.faltam && PAC.faltam.length ? " · faltam no celular as fotos nº " + PAC.faltam.join(", ") : "");
+}
+function mbDe(b){ return b.size < 1048576 ? Math.max(1, Math.round(b.size / 1024)) + " KB" : (b.size / 1048576).toFixed(1).replace(".", ",") + " MB"; }
+function enviar(){
+  if(!pacoteEmDia()){ toast("Preparando o arquivo…");
+    prepararPacote().then(function(){ if(pacoteEmDia()) dialogo("Arquivo pronto", '<p style="margin:0">' + esc(PAC.nome) + ' · ' + mbDe(PAC.blob) + ', conferido.</p>', "Enviar agora", enviarAgora); }); return; }
+  var tot = totalPendencias();
+  if(tot){ dialogo("Enviar com pendências?", '<p style="margin:0 0 10px">Ainda faltam <b>' + tot + '</b> item(ns):</p>' + listaPendencias() + '<p style="margin:0">Enviar mesmo assim?</p>', "Enviar mesmo assim", enviarAgora); return; }
+  enviarAgora();
+}
+// o Chrome do Android só compartilha alguns tipos: .zip fica de fora, .txt passa (o iPhone aceita os dois) — igual à INFRA com .json/.txt
+function arquivoCompartilhavel(){
+  var t = [{ n:PAC.nome, t:"application/zip" }, { n:PAC.nome + ".txt", t:"text/plain" }];
+  for(var i = 0; i < t.length; i++){ try{ var fl = new File([PAC.blob], t[i].n, { type:t[i].t }); if(navigator.canShare && navigator.canShare({ files:[fl] })) return fl; }catch(e){} }
+  return null;
+}
+function enviarAgora(){   // nada assíncrono antes do share: o navegador exige o toque do usuário
+  var file = arquivoCompartilhavel(), mb = mbDe(PAC.blob);
+  if(file){
+    navigator.share({ files:[file], title:"Ficha de Campo NEOENERGIA", text:"Ficha de Campo NEOENERGIA — " + tituloFicha(F) })
+      .then(function(){ marcarExportada("compartilhada", file.name); toast("Ficha enviada (" + mb + ")"); })
+      .catch(function(e){ if(e && e.name === "AbortError") return; salvarNoCelular(); });
+    return;
+  }
+  salvarNoCelular();
+}
+function salvarNoCelular(){
+  if(!pacoteEmDia()){ toast("Preparando o arquivo…"); prepararPacote().then(function(){ if(pacoteEmDia()) salvarNoCelular(); }); return; }
+  var a = document.createElement("a"), u = URL.createObjectURL(PAC.blob); a.href = u; a.download = PAC.nome; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(u); }, 300000);
+  marcarExportada("salva no celular", PAC.nome); toast("Arquivo salvo (" + mbDe(PAC.blob) + ") — mande no WhatsApp como Documento");
+}
 function irPara(n, sid){ irParte(n); setTimeout(function(){ var e = document.getElementById("sec-" + sid); if(e) e.scrollIntoView({ behavior:"smooth" }); }, 50); }
-function novaVisita(){ if(!confirm("Registrar uma nova visita a este imóvel? A data de hoje passa a ser a data da vistoria.")) return; F.visitas.push({ inicio:new Date().toISOString() }); set(["cab","data"], hojeBR()); toast("Nova visita registrada"); render(); }
 function arquivar(){ F.arquivada = !F.arquivada; salvar(); toast(F.arquivada ? "Ficha arquivada (não foi apagada)" : "Ficha de volta às ativas"); irLista(); }
 
 /* ===================== eventos ===================== */
@@ -493,7 +635,7 @@ async function preencherLocal(p, g){
   toast("Local: " + agora + (antes && antes !== agora ? " (antes: " + antes + ")" : "") + " — confira");
 }
 function capturarGPS(p, b){ b.disabled = true; b.textContent = "Lendo GPS…";
-  lerGPS(0).then(function(g){ b.disabled = false; b.textContent = "📍 Capturar"; if(!g){ toast("Não foi possível ler o GPS. Ligue a localização e tente de novo."); return; } set(p, g); preencherLocal(p, g); redesenharSecao(p[0]); toast("Coordenada registrada (±" + Math.round(g.prec) + " m)"); }); }
+  lerGPS(0).then(function(g){ b.disabled = false; b.innerHTML = svg("pino") + "Capturar"; if(!g){ toast("Não foi possível ler o GPS. Ligue a localização e tente de novo."); return; } set(p, g); preencherLocal(p, g); redesenharSecao(p[0]); toast("Coordenada registrada (±" + Math.round(g.prec) + " m)"); }); }
 /* UF e município a partir da coordenada: malhas do IBGE em malhas/ (geradas por ferramentas/malhas-ibge.js) */
 var MALHAS = {};
 function malha(nome){ if(MALHAS[nome]) return MALHAS[nome];
@@ -540,9 +682,9 @@ function secFotos(classe){ return FORM.filter(function(s){ return s.tipo === "fo
 function nomesPessoas(){ return ((F.r.pessoas && F.r.pessoas.lista) || []).map(function(p, i){ return p.nome || ("Pessoa " + (i + 1)); }); }
 function fotosHTML(s){
   var minhas = F.fotos.filter(function(ft){ return classeDe(ft) === s.classe; }), rot = s.rotulo || "Foto";
-  var h = '<section class="card" id="sec-' + s.id + '"><h2>' + esc(s.t) + '<span class="cont">' + minhas.length + ' foto(s)</span></h2><div class="corpo">';
+  var h = '<section class="card" id="sec-' + s.id + '"><h2><span class="ic">' + svg(ICONE_SEC[s.id] || "camera") + '</span>' + esc(s.t) + '<span class="cont">' + minhas.length + ' foto(s)</span></h2><div class="corpo">';
   h += '<p class="nota">' + esc(s.nota) + '</p>';
-  h += '<div class="addfotos" style="margin-top:12px"><label class="btn' + (s.classe === "campo" ? "" : " sec") + '">🖼 Escolher da galeria<input type="file" accept="image/*" multiple onchange="addFotos(this,\'' + s.id + '\')"></label></div>';
+  h += '<div class="addfotos" style="margin-top:12px"><label class="btn' + (s.classe === "campo" ? "" : " sec") + '">' + svg("imagem") + 'Escolher da galeria<input type="file" accept="image/*" multiple onchange="addFotos(this,\'' + s.id + '\')"></label></div>';
   h += '<div class="fotos-grid">';
   var pessoas = s.porPessoa ? nomesPessoas() : null;
   minhas.forEach(function(ft, i){
@@ -613,44 +755,40 @@ function lerExif(buf){
 }
 
 /* ===================== exportar (pacote.js: mesmo formato que o escritório lê) ===================== */
-async function montarPacote(){
-  var bt = document.getElementById("btMontar"); if(bt){ bt.disabled = true; bt.textContent = "Montando e conferindo…"; }
-  try{ await _montarPacote(); }catch(e){ alert("Não foi possível montar o pacote: " + e.message); }
-  redesenharEnvio();
-}
 async function _montarPacote(){
-  var fotos = [], origem = [], faltam = [];
+  var id = F.id, fotos = [], origem = [], faltam = [];
   for(var i = 0; i < F.fotos.length; i++){ var f = F.fotos[i], o = await dbFoto(f.hash); if(!o){ faltam.push(i + 1); continue; }
     fotos.push({ hash:f.hash, dados:new Uint8Array(await o.blob.arrayBuffer()) });
     origem.push({ arquivo:"fotos/" + f.hash + ".jpg", hash:f.hash, nomeOriginal:f.original.nome, tamanhoOriginal:f.original.tamanho, modificadoOriginal:f.original.modificado, hashOriginal:f.original.hash,
       entradaEm:f.entradaEm, aparelho:f.aparelho, fonte:"Ficha de Campo NEOENERGIA (celular)", derivadoDe:"original reduzido para " + f.derivado.larguraMax + " px, JPEG " + f.derivado.qualidade }); }
-  if(faltam.length && !confirm(faltam.length + " foto(s) desta ficha não estão mais neste aparelho (nº " + faltam.join(", ") + "). Montar o pacote sem elas?")) return;
-  var agora = new Date();
-  if(F.enviadaEm && F.atualizadaEm > F.enviadaEm && !(F.revisoes || []).some(function(r){ return !r.exportadaEm; })){
-    F.revisoes = F.revisoes || []; F.revisoes.push({ n:(F.revisao || 0) + 1, tipo:"Alteração após exportar", motivo:"", em:agora.toISOString(), aparelho:aparelho() }); }
-  var aberta = (F.revisoes || []).filter(function(r){ return !r.exportadaEm; })[0];
+  if(!F || F.id !== id) return;
+  var agora = new Date(), aberta = (F.revisoes || []).filter(function(r){ return !r.exportadaEm; })[0], novaRev = null;
+  if(F.enviadaEm && F.atualizadaEm > F.enviadaEm && !aberta) novaRev = { n:(F.revisao || 0) + 1, tipo:"Alteração após exportar", motivo:"", em:agora.toISOString(), aparelho:aparelho() };
   var fichaEm = F.atualizadaEm, ficha = JSON.parse(JSON.stringify(Object.assign({}, F, { exportadaEm:agora.toISOString(), versaoApp:"campo-form" + window.VERSAO_FORM })));
-  if(aberta){ ficha.revisao = aberta.n; ficha.revisoes.forEach(function(r){ if(!r.exportadaEm) r.exportadaEm = agora.toISOString(); }); }
+  if(novaRev) ficha.revisoes = (ficha.revisoes || []).concat([novaRev]);
+  var ab = (ficha.revisoes || []).filter(function(r){ return !r.exportadaEm; })[0];
+  if(ab){ ficha.revisao = ab.n; ficha.revisoes.forEach(function(r){ if(!r.exportadaEm) r.exportadaEm = agora.toISOString(); }); }
   var u8 = await PACOTE_CAMPO.montar(ficha, fotos, origem);
   await PACOTE_CAMPO.ler(u8);   // a mesma conferência do escritório, antes de sair do celular
-  var pac = { id:F.id, nome:"NEO_Campo_" + nomeArq(F) + "_" + agora.toISOString().slice(0, 10) + (ficha.revisao ? "_rev" + ficha.revisao : "") + ".zip", blob:new Blob([u8], { type:"application/zip" }),
-    em:agora.toISOString(), fichaEm:fichaEm, revisao:ficha.revisao || 0 };
+  var pac = { id:id, nome:"NEO_Campo_" + nomeArq(F) + "_" + agora.toISOString().slice(0, 10) + (ficha.revisao ? "_rev" + ficha.revisao : "") + ".zip", blob:new Blob([u8], { type:"application/zip" }),
+    em:agora.toISOString(), fichaEm:fichaEm, revisao:ficha.revisao || 0, novaRev:novaRev, faltam:faltam };
+  if(!F || F.id !== id) return;
   usarPacote(pac);
-  try{ await tx("pacotes", "readwrite", function(s){ return s.put(pac); }); }catch(e){ toast("Pacote pronto, mas sem espaço para guardá-lo no app: salve agora"); }
+  try{ await tx("pacotes", "readwrite", function(s){ return s.put(pac); }); }catch(e){}
 }
-// o pacote saiu do app: só aqui a ficha passa a "exportada" (vale a hora em que o pacote foi montado)
-function marcarExportada(){ F.enviadaEm = PAC.em; var ab = (F.revisoes || []).filter(function(r){ return !r.exportadaEm; })[0]; if(ab && PAC.revisao === ab.n){ F.revisao = ab.n; ab.exportadaEm = PAC.em; }
-  dbGravar(F).catch(function(e){ toast("Erro ao salvar: " + e.message); }); redesenharEnvio(); }
-function salvarPacote(){
-  var a = document.createElement("a"), u = URL.createObjectURL(PAC.file); a.href = u; a.download = PAC.nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 300000);
-  marcarExportada(); toast("Arquivo salvo. Agora anexe no WhatsApp como Documento");
-}
-function compartilhar(){   // sem nada assíncrono antes do share: o navegador exige o toque do usuário
-  navigator.share({ files:[PAC.file] }).then(marcarExportada, function(e){ if(e.name === "AbortError") return; toast("Este celular não compartilha .zip direto: salvando o arquivo"); salvarPacote(); });
+// o arquivo saiu do app (compartilhado ou salvo): só aqui a ficha passa a "enviada"; vale a hora em que o pacote foi montado.
+// Cada saída fica registrada em envios (só cresce).
+function marcarExportada(como, nome){
+  if(PAC.novaRev && !(F.revisoes || []).some(function(r){ return r.n === PAC.novaRev.n; })) F.revisoes = (F.revisoes || []).concat([Object.assign({}, PAC.novaRev)]);
+  var ab = (F.revisoes || []).filter(function(r){ return !r.exportadaEm; })[0]; if(ab && PAC.revisao === ab.n){ ab.exportadaEm = PAC.em; F.revisao = ab.n; }
+  F.enviadaEm = PAC.em;
+  F.envios = (F.envios || []).concat([{ em:new Date().toISOString(), como:como, arquivo:nome, pacoteEm:PAC.em, tamanho:PAC.blob.size, revisao:PAC.revisao, aparelho:aparelho() }]);
+  dbGravar(F).catch(function(e){ toast("Erro ao salvar: " + e.message); });
+  if(PARTE === 4){ var y = window.scrollY; render(); window.scrollTo(0, y); }
 }
 
 /* ===================== importar: corrigir ou complementar uma ficha já enviada ===================== */
-async function importar(inp){
+async function importar(inp){   // .zip ou .zip.txt (como o Android envia)
   var file = inp.files && inp.files[0]; inp.value = ""; if(!file) return;
   var r; try{ r = await PACOTE_CAMPO.ler(file); }catch(e){ alert("Não foi possível importar: " + e.message); return; }
   var nova = r.ficha, local = FICHAS.filter(function(f){ return f.id === nova.id; })[0];
@@ -684,11 +822,14 @@ async function concluirImport(file, r, nova, local, tipo, motivo){
   F = nova; PARTE = 1; render(); window.scrollTo(0, 0); toast(tipo + ": ficha pronta para editar (revisão " + n + ")");
 }
 
+function rede(){ var e = document.getElementById("net"); if(!e) return; var on = navigator.onLine; e.classList.toggle("off", !on); e.textContent = on ? "online" : "sem internet"; e.title = e.textContent; }
 /* ===================== início ===================== */
 (async function(){
   try{ DB = await abrirDB(); FICHAS = await dbTodas(); }catch(e){ document.getElementById("main").innerHTML = '<div class="vazio">Este navegador não deixou guardar dados (' + esc(e.message) + ').</div>'; return; }
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
-  render();
+  var qa = new URLSearchParams(location.search).get("abrir");
+  if(qa && FICHAS.some(function(f){ return f.id === qa; })){ history.replaceState(null, "", location.pathname); abrir(qa); } else render();
+  rede(); window.addEventListener("online", rede); window.addEventListener("offline", rede);
   if("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(function(){});
   if(navigator.onLine) setTimeout(function(){ ["BR"].concat(window.UFS_OFFLINE || []).forEach(function(n){ malha(n).catch(function(){}); }); }, 3000);
 })();

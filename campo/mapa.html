@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a4d7c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ENPROL · Mapa de campo NEOENERGIA</title>
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<!--
+  18/12/2026: mapa de campo da NEOENERGIA, aberto pelo botão "Mapa do projeto" da tela inicial da ficha (index.html).
+  Mesmo desenho e mesmo jeito de usar do mapa de campo da INFRA (Pagina Infra/app-html/campo-mapa.html, commit faa8012):
+  satélite Esri, painel no alto com o que interessa onde você está, legenda que liga/desliga camadas, botões grandes à
+  direita, GPS seguindo. Contexto daqui: em vez de km de estaca e CTD, a TORRE mais próxima, a distância e o lado do EIXO
+  da linha e se você está DENTRO DA FAIXA; e os pontos das fichas deste celular.
+  Dados: projeto/neo-projeto.json (gerado do QGIS do contrato por ferramentas/camadas-qgis.py). O site é público: o arquivo
+  tem só o projeto da linha (eixo, faixa, torres, subestação) — nada de imóvel nem de proprietário.
+  Parâmetros: ?emp=0..3 (enquadra o empreendimento)  ?lat=&lon= (centraliza num ponto)
+-->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0d1620;}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;display:flex;flex-direction:column;-webkit-text-size-adjust:100%;}
+.ico{width:22px;height:22px;flex:none;}
+.top{flex:none;display:flex;align-items:center;gap:10px;background:#0a4d7c;color:#fff;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;box-shadow:0 2px 10px rgba(0,0,0,.3);z-index:600;}
+.top a,.top button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font:700 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:0 12px;}
+.top h1{margin:0;font-size:16px;font-weight:700;flex:1;min-width:0;}
+.top h1 small{display:block;font-size:11.5px;font-weight:500;opacity:.8;margin-top:2px;}
+
+.prj{position:relative;flex:1;min-height:0;overflow:hidden;background:#0d1620;}
+.prj-mapa{position:absolute;inset:0;background:#0d1620;}
+.prj-mapa canvas,.prj-mapa img{max-width:none!important;}
+.prj-mapa .leaflet-control-attribution{font-size:9px;background:rgba(13,22,32,.55);color:#cfd8e2;}
+.prj-mapa .leaflet-control-attribution a{color:#cfd8e2;}
+.prj-hud{position:absolute;left:10px;right:10px;top:10px;z-index:500;display:flex;gap:10px;align-items:stretch;
+  padding:10px 12px;border-radius:14px;color:#fff;background:rgba(10,22,34,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:0 6px 24px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);}
+.prj-km{flex:1;min-width:0;}
+.prj-km .r{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#f2a900;}
+.prj-km b{display:block;font:800 23px/1.1 ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.prj-km b small{font-size:14px;font-weight:700;color:#9fb0c2;margin-right:5px;letter-spacing:0;}
+.prj-km .l{display:block;font-size:13px;color:#d7e2ee;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.prj-km .l em{font-style:normal;font-weight:800;color:#fff;}
+.prj-km .c{display:none;margin-top:6px;font-size:13px;font-weight:800;color:#0d1620;background:#12d84a;border-radius:8px;padding:4px 8px;width:max-content;max-width:100%;}
+.prj-km .c.fora{background:#ffd400;}
+.prj-km .c.se{background:#ff7ad9;}
+.prj-km .c.on{display:block;}
+.prj-gps{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px;font-size:11px;color:#9fb0c2;text-align:right;}
+.prj-gps .pt{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#cfe3f7;}
+.prj-gps .pt::before{content:"";width:9px;height:9px;border-radius:50%;background:#7d8a97;box-shadow:0 0 0 3px rgba(125,138,151,.25);}
+.prj-gps .pt.ok::before{background:#36c46b;box-shadow:0 0 0 3px rgba(54,196,107,.28);}
+.prj-gps .pt.ruim::before{background:#f2a900;box-shadow:0 0 0 3px rgba(242,169,0,.28);}
+.prj-sps{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.prj-sps button{border:1px solid rgba(255,255,255,.25);background:transparent;color:#cfd8e2;border-radius:8px;padding:5px 7px;font:700 11px/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:30px;}
+.prj-sps button.on{background:#f2a900;border-color:#f2a900;color:#1b2a3a;}
+.prj-bts{position:absolute;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:500;display:flex;flex-direction:column;gap:10px;}
+.prj-bts button{width:54px;height:54px;border-radius:16px;border:0;background:rgba(10,22,34,.82);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;}
+.prj-bts button .ico{width:24px;height:24px;}
+.prj-bts button.on{background:#1F6FC0;}
+.prj-leg{position:absolute;left:10px;bottom:calc(14px + env(safe-area-inset-bottom));right:76px;z-index:500;display:flex;flex-wrap:wrap;gap:6px;}
+.prj-leg.fechada > button:not(.cab){display:none;}
+.prj-leg button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 11px;border-radius:19px;border:0;background:rgba(10,22,34,.82);color:#fff;
+  font:700 12.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.3);}
+.prj-leg button i{width:16px;height:4px;border-radius:2px;background:currentColor;flex:none;}
+.prj-leg button i.q{height:12px;border:1.5px solid;border-radius:3px;}
+.prj-leg button i.tr{width:10px;height:10px;background:#fff;border:2px solid #0d1620;border-radius:2px;}
+.prj-leg button i.pn{width:12px;height:12px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ffd400;}
+.prj-leg button span{color:#fff;}
+.prj-leg button.off{opacity:.45;}
+.prj-leg button.off i{background:#7d8a97!important;border-color:#7d8a97!important;}
+.prj-leg button.cab{background:#1F6FC0;}
+.prj-msg{position:absolute;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;color:#cfd8e2;font-size:14px;line-height:1.5;}
+.prj-msg b{display:block;color:#fff;font-size:16px;margin-bottom:6px;}
+.prj-eu{position:relative;width:20px;height:20px;}
+.prj-eu::before{content:"";position:absolute;inset:0;border-radius:50%;background:#2f8cff;border:3px solid #fff;box-shadow:0 0 8px rgba(0,0,0,.5);box-sizing:border-box;}
+.prj-eu::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(47,140,255,.7);animation:prjPulso 2s ease-out infinite;}
+@keyframes prjPulso{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.prj-eu::after{animation:none;opacity:.5;}}
+/* número da torre e ficha: rótulo fixo e legível sobre o satélite (mesmo estilo do rótulo de CTD da INFRA) */
+.leaflet-tooltip.trr{background:rgba(10,22,34,.82);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:6px;padding:1px 5px;font:800 11px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:none;white-space:nowrap;}
+.leaflet-tooltip.trr::before{display:none;}
+.leaflet-tooltip.trr.perto{background:#f2a900;color:#1b2a3a;border-color:#f2a900;}
+.fpin{position:relative;width:30px;height:30px;}
+.fpin::before{content:"";position:absolute;left:3px;top:0;width:24px;height:24px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ffd400;border:2px solid #0d1620;box-shadow:0 2px 6px rgba(0,0,0,.5);}
+.fpin span{position:absolute;left:0;right:0;top:4px;text-align:center;font:800 10px/14px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#0d1620;}
+.leaflet-popup-content{font:13.5px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#16202b;margin:10px 14px;}
+.leaflet-popup-content b{display:block;color:#0a4d7c;}
+.leaflet-popup-content a{display:inline-block;margin-top:8px;background:#1f6fc0;color:#fff;border-radius:9px;padding:9px 12px;font-weight:700;text-decoration:none;}
+/* lista de fichas */
+.cad-lista{position:absolute;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));max-height:55%;z-index:650;display:none;flex-direction:column;
+  background:rgba(10,22,34,.94);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.1);}
+.cad-lista.on{display:flex;}
+.cad-lista header{display:flex;align-items:center;gap:8px;padding:12px 14px 8px;font-weight:800;}
+.cad-lista header span{flex:1;}
+.cad-lista header button{min-width:44px;min-height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:700 14px/1 inherit;}
+.cad-lista .itens{overflow:auto;padding:4px 12px 14px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch;}
+.cad-lista .itens button{min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid #ffd400;background:transparent;color:#fff;text-align:left;font:700 13.5px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
+.cad-lista .itens button small{display:block;font-weight:500;color:#9fb0c2;}
+.cad-lista .itens button.sem{border-style:dashed;border-color:#7d8a97;}
+.cad-lista .vazio{padding:4px 14px 16px;color:#9fb0c2;font-size:13px;}
+.flash{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b2a3a;color:#fff;padding:9px 14px;border-radius:10px;font-size:13.5px;z-index:900;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;}
+.flash.on{opacity:1;}
+</style>
+</head>
+<body>
+<header class="top">
+  <a id="volta" href="index.html" aria-label="Voltar às fichas">‹ Fichas</a>
+  <h1>Mapa de campo<small>Projeto da linha: eixo, faixa e torres</small></h1>
+</header>
+<section class="prj" id="prj">
+  <div class="prj-mapa" id="prjMapa"></div>
+  <div class="prj-msg" id="prjMsg"><div><b>Abrindo o mapa…</b>Precisa de internet para a imagem de satélite.</div></div>
+  <div class="prj-hud" role="status" aria-live="polite">
+    <div class="prj-km"><span class="r">Torre mais próxima</span><b id="prjTorre"><small>T</small>—</b><span class="l" id="prjL1">Aguardando o GPS do celular</span>
+      <span class="l" id="prjL2"></span><span class="c" id="prjDentro"></span></div>
+    <div class="prj-gps"><span class="pt" id="prjGps">GPS</span><div class="prj-sps" id="prjEmp"></div></div>
+  </div>
+  <div class="prj-leg" id="prjLeg"></div>
+  <div class="prj-bts">
+    <button type="button" aria-label="Fichas deste celular" onclick="lstAbrir()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h4v4H4zM4 15h4v4H4z"/><path d="M11 7h9M11 17h9"/></svg></button>
+    <button type="button" id="prjEu" class="on" aria-label="Centralizar na minha posição" onclick="prjCentrar()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.4a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.6" r="2.4"/></svg></button>
+    <button type="button" aria-label="Ver a linha toda" onclick="prjTudo()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>
+  </div>
+  <div class="cad-lista" id="lst" role="dialog" aria-label="Fichas deste celular">
+    <header><span id="lstTit">Fichas deste celular</span><button type="button" onclick="lstFechar()" aria-label="Fechar a lista">✕</button></header>
+    <div class="itens" id="lstItens"></div>
+  </div>
+</section>
+<div class="flash" id="flash"></div>
+<script>
+"use strict";
+var Q = new URLSearchParams(location.search);
+document.getElementById("volta").addEventListener("click", function(ev){ if(history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname.indexOf("mapa.html") < 0){ ev.preventDefault(); history.back(); } });
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); }
+var _fl = null;
+function flash(t){ var e = document.getElementById("flash"); e.textContent = t; e.classList.add("on"); clearTimeout(_fl); _fl = setTimeout(function(){ e.classList.remove("on"); }, 2400); }
+
+var PRJ = { d:null, mapa:null, cam:{}, eu:null, acc:null, watch:null, pos:null, segue:!Q.get("emp") && !Q.get("lat"), emp:null, fichas:[], rotT:[], perto:null,
+            vis:{ faixa:true, eixo:true, torre:true, se:true, fichas:true }, legAberta:true };
+try{ var _pv = JSON.parse(localStorage.getItem("neo_prj_vis") || "null"); if(_pv) PRJ.vis = Object.assign(PRJ.vis, _pv); }catch(e){}
+try{ var _lg = localStorage.getItem("neo_prj_leg"); PRJ.legAberta = _lg == null ? window.innerWidth >= 600 : _lg !== "0"; }catch(e){}
+var LEAF = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min";
+var ESRI_T = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+var COR = { faixa:"#12d84a", eixo:"#ff8c1a", se:"#ff7ad9", torre:"#ffffff" };
+var TORRE_ZOOM_ROT = 15;
+function prjLeaflet(){
+  if(window.L) return Promise.resolve();
+  return new Promise(function(ok, falha){
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = LEAF + ".css"; document.head.appendChild(l);
+    var s = document.createElement("script"); s.src = LEAF + ".js"; s.onload = ok; s.onerror = function(){ falha(new Error("Leaflet")); };
+    document.head.appendChild(s);
+  });
+}
+function prjMsg(t){ var m = document.getElementById("prjMsg"); if(!m) return; m.style.display = t ? "" : "none"; if(t) m.innerHTML = "<div>" + t + "</div>"; }
+function rotCurto(r){ var m = /^(\S{3})\S*\s+(\d+)/.exec(r || ""); return m ? m[1] + " " + m[2] : r; }   // "Cajazeiras 230 kV" → "Caj 230"
+function prjAbrir(){
+  prjLegenda();
+  prjGpsLigar();
+  fichasLer();
+  fetch("projeto/neo-projeto.json", { cache:"no-cache" }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
+    PRJ.d = d; prjPreparar(d); prjBotoesEmp(); prjHud();
+    if(PRJ.mapa) prjDesenha();
+  }).catch(function(){
+    prjMsg("<b>Mapa indisponível</b>Sem internet e sem cópia no celular. Abra o mapa uma vez com sinal: o projeto fica guardado.");
+  });
+  prjLeaflet().then(function(){ prjMapa(); if(PRJ.d) prjDesenha(); }).catch(function(){
+    if(PRJ.d) prjMsg("<b>Sem internet para o satélite</b>A torre mais próxima, o eixo e a faixa continuam funcionando pelo GPS.");
+  });
+}
+/* ---------- geometria em metros (plano local: erro desprezível nas distâncias de campo) ---------- */
+function kx(lat){ return Math.cos(lat * Math.PI / 180) * 111320.7; }
+var KY = 110574.3;
+function prjPreparar(d){
+  PRJ.torres = d.itens.filter(function(o){ return o.t === "torre"; });
+  PRJ.eixos = d.itens.filter(function(o){ return o.t === "tracado" && o.k === "eixo"; });
+  PRJ.faixas = d.itens.filter(function(o){ return o.t === "tracado" && o.k === "faixa"; });
+  PRJ.ses = d.itens.filter(function(o){ return o.t === "se"; });
+}
+// ponto mais perto numa lista de linhas ([[lat,lon],…] por parte): { d, pe:[lat,lon], lado:"direita"|"esquerda" }
+function maisPertoLinhas(lin, lat, lon){
+  var cx = kx(lat), best = null;
+  lin.forEach(function(o){ o.g.forEach(function(pts){
+    for(var i = 0; i + 1 < pts.length; i++){
+      var a = pts[i], b = pts[i + 1], ax = (a[1] - lon) * cx, ay = (a[0] - lat) * KY, bx = (b[1] - lon) * cx, by = (b[0] - lat) * KY;
+      var vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy; if(!L2) continue;
+      var t = Math.max(0, Math.min(1, -(ax * vx + ay * vy) / L2)), px = ax + t * vx, py = ay + t * vy, dist = Math.sqrt(px * px + py * py);
+      if(!best || dist < best.d) best = { d:dist, pe:[lat + py / KY, lon + px / cx], lado:(vx * (-ay) - vy * (-ax)) > 0 ? "esquerda" : "direita", o:o };
+    }
+  }); });
+  return best;
+}
+function dentroAnel(lat, lon, a){
+  var dentro = false;
+  for(var i = 0, j = a.length - 1; i < a.length; j = i++){
+    var yi = a[i][0], xi = a[i][1], yj = a[j][0], xj = a[j][1];
+    if(((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) dentro = !dentro;
+  }
+  return dentro;
+}
+function fmtM(m){ return m >= 1000 ? (m / 1000).toFixed(1).replace(".", ",") + " km" : Math.round(m) + " m"; }
+/* ---------- painel: torre mais próxima, eixo, faixa ---------- */
+function prjHud(){
+  var tEl = document.getElementById("prjTorre"), l1 = document.getElementById("prjL1"), l2 = document.getElementById("prjL2"), dc = document.getElementById("prjDentro");
+  if(!PRJ.d || !PRJ.pos) return;
+  var lat = PRJ.pos.lat, lon = PRJ.pos.lon, cx = kx(lat), tp = null;
+  PRJ.torres.forEach(function(o){ var dx = (o.g[1] - lon) * cx, dy = (o.g[0] - lat) * KY, d = Math.sqrt(dx * dx + dy * dy); if(!tp || d < tp.d) tp = { d:d, o:o }; });
+  if(!tp){ return; }
+  var emp = tp.o.e, rot = (PRJ.d.emp.filter(function(x){ return x.i === emp; })[0] || {}).rot || "";
+  if(PRJ.emp !== emp){ PRJ.emp = emp; prjBotoesEmp(); }
+  if(tp.d > 3000){
+    tEl.innerHTML = "<small>T</small>—"; l1.innerHTML = "Você está a <em>" + fmtM(tp.d) + "</em> da linha mais próxima"; l2.textContent = rot; dc.className = "c"; marcarPerto(null); return;
+  }
+  tEl.innerHTML = "<small>T</small>" + esc(tp.o.r || "?");
+  l1.innerHTML = "<em>" + fmtM(tp.d) + "</em> da torre · " + esc(rot);
+  marcarPerto(tp.o);
+  var ex = maisPertoLinhas(PRJ.eixos.filter(function(o){ return o.e === emp; }), lat, lon);
+  if(!ex){ l2.textContent = "Sem eixo desenhado neste trecho"; dc.className = "c"; return; }
+  l2.innerHTML = ex.d < 1.5 ? "<em>Sobre o eixo</em>" : "<em>" + fmtM(ex.d) + "</em> à " + ex.lado + " do eixo (sentido do traçado)";
+  // faixa: meia largura medida no pé da perpendicular (distância do eixo até a linha da faixa mais próxima)
+  var se = PRJ.ses.filter(function(o){ return o.g.some(function(a){ return dentroAnel(lat, lon, a); }); })[0];
+  var fx = maisPertoLinhas(PRJ.faixas.filter(function(o){ return o.e === emp; }), ex.pe[0], ex.pe[1]);
+  if(se){ dc.className = "c on se"; dc.textContent = "Dentro da área da " + (se.r || "subestação").toLowerCase(); }
+  else if(fx && fx.d > 2){ var dentro = ex.d <= fx.d + .5;
+    dc.className = "c on" + (dentro ? "" : " fora"); dc.textContent = dentro ? "Dentro da faixa de servidão (meia largura " + Math.round(fx.d) + " m)" : "Fora da faixa: " + fmtM(ex.d - fx.d) + " além do limite"; }
+  else dc.className = "c";
+}
+/* ---------- mapa ---------- */
+function prjMapa(){
+  if(PRJ.mapa){ PRJ.mapa.invalidateSize(); return; }
+  var m = L.map("prjMapa", { zoomControl:false, preferCanvas:true, attributionControl:true, maxZoom:20 });
+  L.tileLayer(ESRI_T + "World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxNativeZoom:18, maxZoom:20, attribution:"Imagens © Esri, Maxar" }).addTo(m);
+  L.tileLayer(ESRI_T + "Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", { maxNativeZoom:18, maxZoom:20, opacity:.8 }).addTo(m);
+  var la = parseFloat(Q.get("lat")), lo = parseFloat(Q.get("lon"));
+  if(isFinite(la) && isFinite(lo)) m.setView([la, lo], 17); else m.setView(PRJ.pos ? [PRJ.pos.lat, PRJ.pos.lon] : [-7.03, -38.2], PRJ.pos ? 16 : 9);
+  m.on("dragstart", prjNaoSegue);
+  m.on("zoomend", rotulos);
+  PRJ.mapa = m;
+  prjMsg("");
+  prjEu();
+}
+function prjNaoSegue(){ PRJ.segue = false; var b = document.getElementById("prjEu"); if(b) b.classList.remove("on"); }
+window.addEventListener("resize", function(){ if(PRJ.mapa) PRJ.mapa.invalidateSize(); });
+function prjDesenha(){
+  var d = PRJ.d, m = PRJ.mapa; if(!d || !m) return;
+  Object.keys(PRJ.cam).forEach(function(k){ PRJ.cam[k].forEach(function(l){ m.removeLayer(l); }); });
+  [["pSe",410],["pFx",420],["pEx",430],["pTr",440]].forEach(function(p){ if(!m.getPane(p[0])){ m.createPane(p[0]).style.zIndex = p[1]; m.getPane(p[0]).style.pointerEvents = "none"; } });
+  var R = PRJ.rend || (PRJ.rend = { se:L.canvas({ pane:"pSe", padding:.4 }), fx:L.canvas({ pane:"pFx", padding:.4 }), ex:L.canvas({ pane:"pEx", padding:.4 }), tr:L.canvas({ pane:"pTr", padding:.4 }) });
+  var cam = { faixa:[], eixo:[], torre:[], se:[], fichas:[] };
+  PRJ.faixas.forEach(function(o){ cam.faixa.push(L.polyline(o.g, { renderer:R.fx, color:COR.faixa, weight:3, opacity:1, interactive:false })); });
+  PRJ.eixos.forEach(function(o){ cam.eixo.push(L.polyline(o.g, { renderer:R.ex, color:COR.eixo, weight:2.2, opacity:.98, dashArray:"10 6", lineCap:"butt", interactive:false })); });
+  PRJ.ses.forEach(function(o){ cam.se.push(L.polygon(o.g, { renderer:R.se, color:COR.se, weight:2, fillColor:COR.se, fillOpacity:.15, interactive:false })); });
+  PRJ.rotT = [];
+  PRJ.torres.forEach(function(o){
+    cam.torre.push(L.circleMarker(o.g, { renderer:R.tr, radius:4.5, color:"#0d1620", weight:2, fillColor:COR.torre, fillOpacity:1, interactive:false }));
+    PRJ.rotT.push({ o:o, tt:L.tooltip({ permanent:true, direction:"right", offset:[6, 0], className:"trr", interactive:false }).setLatLng(o.g).setContent(esc(o.r || "?")) });
+  });
+  fichasCamada(cam);
+  PRJ.cam = cam;
+  Object.keys(cam).forEach(function(k){ if(PRJ.vis[k]) cam[k].forEach(function(l){ l.addTo(m); }); });
+  rotulos();
+  var ep = parseInt(Q.get("emp"), 10);
+  if(isFinite(ep) && !Q.get("lat")) prjEnquadrar(ep);
+  else if(!Q.get("lat")){ if(PRJ.pos && PRJ.segue) prjCentrar(); else prjTudo(true); }
+  prjLegenda();
+  prjMsg("");
+}
+// número da torre só com zoom (senão se amontoam); a torre mais próxima de você aparece sempre e em destaque
+function rotulos(){
+  var m = PRJ.mapa; if(!m || !PRJ.rotT) return;
+  var z = m.getZoom(), lim = m.getBounds().pad(.2);
+  PRJ.rotT.forEach(function(r){
+    var perto = r.o === PRJ.perto, on = PRJ.vis.torre && ((z >= TORRE_ZOOM_ROT && lim.contains(r.o.g)) || (perto && z >= 12));
+    if(on && !m.hasLayer(r.tt)) r.tt.addTo(m); else if(!on && m.hasLayer(r.tt)) m.removeLayer(r.tt);
+    var el = r.tt.getElement && r.tt.getElement(); if(el) el.classList.toggle("perto", perto);
+  });
+}
+function marcarPerto(o){ if(PRJ.perto === o) return; PRJ.perto = o; rotulos(); }
+/* ---------- fichas deste celular (IndexedDB da ficha; só leitura) ---------- */
+function fichasLer(){
+  if(!window.indexedDB) return;
+  var r; try{ r = indexedDB.open("neo-campo"); }catch(e){ return; }
+  r.onupgradeneeded = function(){ try{ r.transaction.abort(); }catch(e){} };   // a ficha nunca foi aberta neste celular: não cria nada
+  r.onerror = function(){};
+  r.onsuccess = function(){
+    var db = r.result; if(!db.objectStoreNames.contains("fichas")){ db.close(); return; }
+    var q = db.transaction("fichas", "readonly").objectStore("fichas").getAll();
+    q.onsuccess = function(){ PRJ.fichas = (q.result || []).filter(function(f){ return !f.arquivada; }); db.close(); if(PRJ.mapa && PRJ.d) prjDesenha(); };
+  };
+}
+function fichaTitulo(f){ var r = f.r || {}, c = r.cab || {}, im = r.imovel || {}; return c.cadastro ? "Cadastro nº " + c.cadastro : (im.denominacao || (c.municipio ? "Vistoria em " + c.municipio : "Ficha sem número")); }
+function fichaQuem(f){ var ls = (f.r && f.r.pessoas && f.r.pessoas.lista) || [], p = ls.filter(function(x){ return x.nome; })[0]; return p ? p.nome : ((f.r && f.r.ident && f.r.ident.ocupante) || ""); }
+function fichaPonto(f){ var p = f.r && f.r.cab && f.r.cab.ponto; return p && isFinite(p.lat) && isFinite(p.lon) ? p : null; }
+function fichasCamada(cam){
+  PRJ.fichas.forEach(function(f){
+    var p = fichaPonto(f); if(!p) return;
+    var c = (f.r.cab || {}).cadastro, ic = L.divIcon({ className:"", iconSize:[30, 30], iconAnchor:[15, 29], popupAnchor:[0, -26], html:'<div class="fpin"><span>' + esc(c ? String(c).slice(0, 4) : "•") + '</span></div>' });
+    cam.fichas.push(L.marker([p.lat, p.lon], { icon:ic, keyboard:false, zIndexOffset:500 })
+      .bindPopup("<b>" + esc(fichaTitulo(f)) + "</b>" + esc(fichaQuem(f)) + '<br><a href="index.html?abrir=' + encodeURIComponent(f.id) + '">Abrir a ficha</a>'));
+  });
+}
+function lstAbrir(){
+  var el = document.getElementById("lstItens"), fs = PRJ.fichas.slice().sort(function(a, b){ return (b.atualizadaEm || "") < (a.atualizadaEm || "") ? -1 : 1; });
+  document.getElementById("lstTit").textContent = "Fichas deste celular (" + fs.length + ")";
+  el.innerHTML = fs.length ? fs.map(function(f){
+    var p = fichaPonto(f);
+    return '<button type="button" class="' + (p ? "" : "sem") + '" onclick="lstIr(\'' + esc(f.id) + '\')">' + esc(fichaTitulo(f)) + '<small>' + esc(fichaQuem(f) || "—") + (p ? "" : " · sem coordenada") + '</small></button>';
+  }).join("") : '<div class="vazio">Nenhuma ficha neste celular ainda.</div>';
+  document.getElementById("lst").classList.add("on");
+}
+function lstFechar(){ document.getElementById("lst").classList.remove("on"); }
+function lstIr(id){
+  var f = PRJ.fichas.filter(function(x){ return x.id === id; })[0]; lstFechar(); if(!f) return;
+  var p = fichaPonto(f); if(!p){ location.href = "index.html?abrir=" + encodeURIComponent(id); return; }
+  if(!PRJ.mapa){ flash("Sem o mapa de satélite agora"); return; }
+  prjNaoSegue(); PRJ.mapa.setView([p.lat, p.lon], 17);
+  PRJ.cam.fichas && PRJ.cam.fichas.forEach(function(mk){ var ll = mk.getLatLng(); if(Math.abs(ll.lat - p.lat) < 1e-9 && Math.abs(ll.lng - p.lon) < 1e-9) mk.openPopup(); });
+}
+/* ---------- empreendimentos, legenda ---------- */
+function prjBotoesEmp(){
+  var el = document.getElementById("prjEmp"); if(!el || !PRJ.d) return;
+  el.innerHTML = PRJ.d.emp.map(function(e){
+    return '<button type="button" class="' + (e.i === PRJ.emp ? "on" : "") + '" aria-pressed="' + (e.i === PRJ.emp) + '" title="' + esc(e.rot) + '" onclick="prjEnquadrar(' + e.i + ')">' + esc(rotCurto(e.rot)) + '</button>';
+  }).join("");
+}
+function prjEnquadrar(i){
+  var e = PRJ.d && PRJ.d.emp.filter(function(x){ return x.i === i; })[0]; if(!e) return;
+  PRJ.emp = i; prjBotoesEmp(); flash(e.rot);
+  if(!PRJ.mapa) return; prjNaoSegue();
+  PRJ.mapa.fitBounds([[e.caixa[1], e.caixa[0]], [e.caixa[3], e.caixa[2]]], { padding:[30, 30] });
+}
+function prjLegenda(){
+  var el = document.getElementById("prjLeg"); if(!el) return;
+  var itens = [
+    ["faixa","Faixa de servidão",'<i style="background:' + COR.faixa + '"></i>'],
+    ["eixo","Eixo da linha",'<i style="background:repeating-linear-gradient(90deg,' + COR.eixo + ' 0 6px,transparent 6px 9px)"></i>'],
+    ["torre","Torres",'<i class="tr"></i>'],
+    ["se","Subestação",'<i class="q" style="background:' + COR.se + '33;border-color:' + COR.se + '"></i>'],
+    ["fichas","Fichas deste celular",'<i class="pn"></i>']
+  ];
+  el.classList.toggle("fechada", !PRJ.legAberta);
+  el.innerHTML = '<button type="button" class="cab" aria-expanded="' + PRJ.legAberta + '" onclick="prjLegAlterna()"><span>' + (PRJ.legAberta ? "Camadas ▾" : "Camadas ▸") + '</span></button>'
+    + itens.map(function(it){ var on = PRJ.vis[it[0]];
+      return '<button type="button" class="' + (on ? "" : "off") + '" aria-pressed="' + on + '" onclick="prjVis(\'' + it[0] + '\')">' + it[2] + '<span>' + it[1] + '</span></button>'; }).join("");
+}
+function prjLegAlterna(){ PRJ.legAberta = !PRJ.legAberta; try{ localStorage.setItem("neo_prj_leg", PRJ.legAberta ? "1" : "0"); }catch(e){} prjLegenda(); }
+function prjVis(k){
+  PRJ.vis[k] = !PRJ.vis[k];
+  try{ localStorage.setItem("neo_prj_vis", JSON.stringify(PRJ.vis)); }catch(e){}
+  if(PRJ.mapa && PRJ.cam[k]) PRJ.cam[k].forEach(function(l){ if(PRJ.vis[k]) l.addTo(PRJ.mapa); else PRJ.mapa.removeLayer(l); });
+  rotulos(); prjLegenda();
+}
+function prjTudo(auto){
+  if(!PRJ.mapa || !PRJ.d) return; if(!auto) prjNaoSegue();
+  var b = PRJ.d.emp.reduce(function(a, e){ var c = e.caixa; return a ? [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[2], c[2]), Math.max(a[3], c[3])] : c.slice(); }, null);
+  if(b) PRJ.mapa.fitBounds([[b[1], b[0]], [b[3], b[2]]], { padding:[20, 20] });
+}
+/* ---------- GPS ---------- */
+function prjCentrar(){
+  PRJ.segue = true; var b = document.getElementById("prjEu"); if(b) b.classList.add("on");
+  if(!PRJ.pos){ flash("aguardando o GPS…"); return; }
+  if(PRJ.mapa) PRJ.mapa.setView([PRJ.pos.lat, PRJ.pos.lon], Math.max(PRJ.mapa.getZoom(), 17));
+}
+function prjGpsLigar(){
+  if(PRJ.watch != null || !navigator.geolocation){ if(!navigator.geolocation) prjGpsTxt("sem GPS", ""); return; }
+  PRJ.watch = navigator.geolocation.watchPosition(function(p){
+    var primeira = !PRJ.pos;
+    PRJ.pos = { lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy };
+    prjGpsTxt("± " + Math.round(PRJ.pos.acc) + " m", PRJ.pos.acc <= 15 ? "ok" : "ruim");
+    prjEu(); prjHud();
+    if(PRJ.segue && PRJ.mapa) PRJ.mapa.setView([PRJ.pos.lat, PRJ.pos.lon], primeira ? 17 : PRJ.mapa.getZoom(), { animate:!primeira });
+  }, function(err){
+    prjGpsTxt(err.code === 1 ? "GPS negado" : "sem sinal de GPS", "");
+    var l = document.getElementById("prjL1"); if(l && !PRJ.pos) l.textContent = err.code === 1 ? "Libere a localização para esta página" : "Procurando satélites…";
+  }, { enableHighAccuracy:true, maximumAge:5000, timeout:30000 });
+}
+function prjGpsTxt(t, cls){ var g = document.getElementById("prjGps"); if(g){ g.textContent = t; g.className = "pt" + (cls ? " " + cls : ""); } }
+function prjEu(){
+  var m = PRJ.mapa; if(!m || !PRJ.pos) return;
+  var ll = [PRJ.pos.lat, PRJ.pos.lon];
+  if(!PRJ.eu){
+    PRJ.acc = L.circle(ll, { radius:PRJ.pos.acc, color:"#2f8cff", weight:1, fillOpacity:.12, interactive:false }).addTo(m);
+    PRJ.eu = L.marker(ll, { interactive:false, keyboard:false, zIndexOffset:1000, icon:L.divIcon({ className:"", iconSize:[20,20], html:'<div class="prj-eu"></div>' }) }).addTo(m);
+  } else { PRJ.eu.setLatLng(ll); PRJ.acc.setLatLng(ll).setRadius(PRJ.pos.acc); }
+}
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden){ if(PRJ.watch != null && navigator.geolocation){ navigator.geolocation.clearWatch(PRJ.watch); PRJ.watch = null; } }
+  else prjGpsLigar();
+});
+if("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(function(){});
+prjAbrir();
+</script>
+</body>
+</html>

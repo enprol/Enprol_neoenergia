@@ -6,7 +6,7 @@ Primeiro passo do recebimento: **ver e conferir** as fichas que chegam do celula
 ## 1. O que faz
 | Parte | O quê |
 |---|---|
-| Importar | Arrastar os `.zip` para a página ou "Importar .zip" (vários de uma vez). `PACOTE_CAMPO.ler` (o mesmo `campo/pacote.js` do celular) confere cada arquivo pelo SHA-256; pacote alterado, corrompido ou que não é ficha é **recusado**. Mesmo .zip de novo: "já estava aqui". |
+| Importar | Arrastar os `.zip` (ou `.zip.txt`, como o Android manda pelo WhatsApp) para a página ou "Importar .zip" (vários de uma vez). `PACOTE_CAMPO.ler` (o mesmo `campo/pacote.js` do celular) confere cada arquivo pelo SHA-256; pacote alterado, corrompido ou que não é ficha é **recusado**. Mesmo .zip de novo: "já estava aqui". |
 | Fila (esquerda) | Uma linha por ficha (versão mais nova): cadastro, proprietário, município, data, empreendimentos (cores), situação, pendências. Filtro por empreendimento, por situação e busca. |
 | Ficha | Resumo no topo (proprietários, imóvel, ponto com link para o Google Maps, imóvel do projeto QGIS onde o ponto cai, CAR, SIGEF, ocupação, complexidade), índice das seções com contagem, "Só o que foi preenchido", botão de copiar em cada valor; depois todas as respostas na ordem do formulário, obrigatórias em branco destacadas, pendências, visitas e revisões. Ficha antiga é mostrada já migrada para a v8; o JSON baixado é o original. |
 | Fotos / Documentos | Grade na numeração do celular (Foto 01…, Doc 01…), filtro por grupo; caixa de foto com observação, data, coordenada (EXIF) + UTM, nome original, hashes, aparelho; baixar uma ou todas (.zip com `LEIA-indice.csv`). |

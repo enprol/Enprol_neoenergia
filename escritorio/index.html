@@ -247,7 +247,7 @@ table.t tr.novo td{background:#f2f8ff}
     <button class="bt claro" onclick="baixarPlanilha()" id="btPlanilha" title="Uma linha por ficha (última revisão), para abrir no Excel">↓ Planilha</button>
     <button class="bt claro" onclick="carregarExemplo()" title="Cria duas fichas FICTÍCIAS para ver a página funcionando">Exemplo fictício</button>
     <button class="bt" onclick="document.getElementById('inZip').click()">↑ Importar .zip</button>
-    <input type="file" id="inZip" accept=".zip,application/zip" multiple class="oculto" onchange="importarArquivos(this.files);this.value=''">
+    <input type="file" id="inZip" accept=".zip,.txt,application/zip,text/plain" multiple class="oculto" onchange="importarArquivos(this.files);this.value=''">
     <input type="file" id="inCam" accept=".js,.json" class="oculto" onchange="importarCamadas(this.files[0]);this.value=''">
   </div>
 </header>

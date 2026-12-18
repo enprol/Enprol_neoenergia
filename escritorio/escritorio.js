@@ -63,8 +63,8 @@ function dbTirar(st, k){ return new Promise(function(ok, erro){ var t = DB.trans
 
 /* ---------- importar ---------- */
 async function importarArquivos(files){
-  files = Array.from(files || []).filter(function(f){ return /\.zip$/i.test(f.name) || f.type.indexOf("zip") >= 0; });
-  if(!files.length){ toast("Escolha o arquivo .zip exportado pela Ficha de Campo"); return; }
+  files = Array.from(files || []).filter(function(f){ return /\.zip(\.txt)?$/i.test(f.name) || /\.txt$/i.test(f.name) || f.type.indexOf("zip") >= 0; });   // .zip.txt: o mesmo .zip, como o Android manda pelo WhatsApp (o Chrome não compartilha .zip)
+  if(!files.length){ toast("Escolha o arquivo .zip (ou .zip.txt, como chega do Android) exportado pela Ficha de Campo"); return; }
   var ok = 0, ja = 0, falhas = [], ultimo = null;
   for(var i = 0; i < files.length; i++){
     carregando("Conferindo " + files[i].name + "…");
